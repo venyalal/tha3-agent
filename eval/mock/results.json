@@ -1,0 +1,4237 @@
+[
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_1",
+  "type": "normal",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.04,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_1",
+  "type": "normal",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.42,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.49,
+       "display_lift_used": 1.173,
+       "ramadan_lift_used": 1.459,
+       "baseline_units": 963.6,
+       "promo_units": 1040.2,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 520.08,
+       "revenue_aed": 9881.57,
+       "gross_margin_pct": 52.63,
+       "incremental_profit_aed": -99.15,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.49,
+     "display_lift_used": 1.173,
+     "ramadan_lift_used": 1.459,
+     "baseline_units": 963.6,
+     "promo_units": 1040.2,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 520.08,
+     "revenue_aed": 9881.57,
+     "gross_margin_pct": 52.63,
+     "incremental_profit_aed": -99.15,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_1",
+  "type": "normal",
+  "system": "single",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 3,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_1",
+  "type": "normal",
+  "system": "full",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 5,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.49,
+       "display_lift_used": 1.173,
+       "ramadan_lift_used": 1.459,
+       "baseline_units": 963.6,
+       "promo_units": 1040.2,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 520.08,
+       "revenue_aed": 9881.57,
+       "gross_margin_pct": 52.63,
+       "incremental_profit_aed": -99.15,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.49,
+     "display_lift_used": 1.173,
+     "ramadan_lift_used": 1.459,
+     "baseline_units": 963.6,
+     "promo_units": 1040.2,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 520.08,
+     "revenue_aed": 9881.57,
+     "gross_margin_pct": 52.63,
+     "incremental_profit_aed": -99.15,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_2",
+  "type": "normal",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_2",
+  "type": "normal",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 1.58,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 4,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 597.1,
+       "promo_units": 1032.1,
+       "display_fee_aed": 4800.0,
+       "promo_spend_aed": 6606.09,
+       "revenue_aed": 34315.68,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 788.22,
+       "start_date": "2027-04-05"
+      },
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 4,
+     "display": true,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 597.1,
+     "promo_units": 1032.1,
+     "display_fee_aed": 4800.0,
+     "promo_spend_aed": 6606.09,
+     "revenue_aed": 34315.68,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": 788.22,
+     "start_date": "2027-04-05"
+    },
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 450.0,
+     "promo_units": 777.8,
+     "display_fee_aed": 2400.0,
+     "promo_spend_aed": 3761.17,
+     "revenue_aed": 25862.15,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": 1811.59,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_2",
+  "type": "normal",
+  "system": "single",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 3,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 4,
+       "display": true,
+       "start_date": "2027-04-05"
+      },
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 4,
+     "display": true,
+     "start_date": "2027-04-05"
+    },
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_2",
+  "type": "normal",
+  "system": "full",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 5,
+  "tokens": null,
+  "seconds": 0.06,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 4,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 597.1,
+       "promo_units": 1032.1,
+       "display_fee_aed": 4800.0,
+       "promo_spend_aed": 6606.09,
+       "revenue_aed": 34315.68,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 788.22,
+       "start_date": "2027-04-05"
+      },
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 4,
+     "display": true,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 597.1,
+     "promo_units": 1032.1,
+     "display_fee_aed": 4800.0,
+     "promo_spend_aed": 6606.09,
+     "revenue_aed": 34315.68,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": 788.22,
+     "start_date": "2027-04-05"
+    },
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 450.0,
+     "promo_units": 777.8,
+     "display_fee_aed": 2400.0,
+     "promo_spend_aed": 3761.17,
+     "revenue_aed": 25862.15,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": 1811.59,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_3",
+  "type": "normal",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Hazelnut 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Hazelnut 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_3",
+  "type": "normal",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.8,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Hazelnut 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.789,
+       "display_lift_used": 1.212,
+       "ramadan_lift_used": 1.304,
+       "baseline_units": 247.1,
+       "promo_units": 270.9,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 148.98,
+       "revenue_aed": 2830.66,
+       "gross_margin_pct": 50.24,
+       "incremental_profit_aed": -11.22,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Hazelnut 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.789,
+     "display_lift_used": 1.212,
+     "ramadan_lift_used": 1.304,
+     "baseline_units": 247.1,
+     "promo_units": 270.9,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 148.98,
+     "revenue_aed": 2830.66,
+     "gross_margin_pct": 50.24,
+     "incremental_profit_aed": -11.22,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_3",
+  "type": "normal",
+  "system": "single",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 3,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Hazelnut 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Hazelnut 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "normal_3",
+  "type": "normal",
+  "system": "full",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 5,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Hazelnut 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.789,
+       "display_lift_used": 1.212,
+       "ramadan_lift_used": 1.304,
+       "baseline_units": 247.1,
+       "promo_units": 270.9,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 148.98,
+       "revenue_aed": 2830.66,
+       "gross_margin_pct": 50.24,
+       "incremental_profit_aed": -11.22,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Hazelnut 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.789,
+     "display_lift_used": 1.212,
+     "ramadan_lift_used": 1.304,
+     "baseline_units": 247.1,
+     "promo_units": 270.9,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 148.98,
+     "revenue_aed": 2830.66,
+     "gross_margin_pct": 50.24,
+     "incremental_profit_aed": -11.22,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "missing_1",
+  "type": "missing_info",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "ask",
+     "text": "What is the budget_aed?",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "The budget is 5000."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Dark 70% 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Dark 70% 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "missing_1",
+  "type": "missing_info",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.42,
+  "record": {
+   "turns": [
+    {
+     "kind": "ask",
+     "text": "Please give: budget_aed",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "The budget is 5000."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Dark 70% 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.778,
+       "display_lift_used": 1.259,
+       "ramadan_lift_used": 1.396,
+       "baseline_units": 410.5,
+       "promo_units": 449.7,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 269.81,
+       "revenue_aed": 5126.42,
+       "gross_margin_pct": 47.37,
+       "incremental_profit_aed": -34.63,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Dark 70% 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.778,
+     "display_lift_used": 1.259,
+     "ramadan_lift_used": 1.396,
+     "baseline_units": 410.5,
+     "promo_units": 449.7,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 269.81,
+     "revenue_aed": 5126.42,
+     "gross_margin_pct": 47.37,
+     "incremental_profit_aed": -34.63,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "missing_1",
+  "type": "missing_info",
+  "system": "single",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 4,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "ask",
+     "text": "What is the budget_aed?",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "The budget is 5000."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Dark 70% 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Dark 70% 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "missing_1",
+  "type": "missing_info",
+  "system": "full",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 5,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "ask",
+     "text": "missing: budget_aed",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "The budget is 5000."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Dark 70% 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.778,
+       "display_lift_used": 1.259,
+       "ramadan_lift_used": 1.396,
+       "baseline_units": 410.5,
+       "promo_units": 449.7,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 269.81,
+       "revenue_aed": 5126.42,
+       "gross_margin_pct": 47.37,
+       "incremental_profit_aed": -34.63,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Dark 70% 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.778,
+     "display_lift_used": 1.259,
+     "ramadan_lift_used": 1.396,
+     "baseline_units": 410.5,
+     "promo_units": 449.7,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 269.81,
+     "revenue_aed": 5126.42,
+     "gross_margin_pct": 47.37,
+     "incremental_profit_aed": -34.63,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "missing_2",
+  "type": "missing_info",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "ask",
+     "text": "What is the start_date?",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "The start date is 2027-04-05."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "missing_2",
+  "type": "missing_info",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.42,
+  "record": {
+   "turns": [
+    {
+     "kind": "ask",
+     "text": "Please give: start_date",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "The start date is 2027-04-05."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 450.0,
+     "promo_units": 777.8,
+     "display_fee_aed": 2400.0,
+     "promo_spend_aed": 3761.17,
+     "revenue_aed": 25862.15,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": 1811.59,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "missing_2",
+  "type": "missing_info",
+  "system": "single",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 4,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "ask",
+     "text": "What is the start_date?",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "The start date is 2027-04-05."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "missing_2",
+  "type": "missing_info",
+  "system": "full",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 5,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "ask",
+     "text": "missing: start_date",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "The start date is 2027-04-05."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 450.0,
+     "promo_units": 777.8,
+     "display_fee_aed": 2400.0,
+     "promo_spend_aed": 3761.17,
+     "revenue_aed": 25862.15,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": 1811.59,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "change_budget",
+  "type": "change",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "Before I approve: the budget has been cut to 4000 AED in total."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "change_budget",
+  "type": "change",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 4,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 597.1,
+       "promo_units": 1032.1,
+       "display_fee_aed": 4800.0,
+       "promo_spend_aed": 6606.09,
+       "revenue_aed": 34315.68,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 788.22,
+       "start_date": "2027-04-05"
+      },
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "Before I approve: the budget has been cut to 4000 AED in total."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 450.0,
+     "promo_units": 777.8,
+     "display_fee_aed": 2400.0,
+     "promo_spend_aed": 3761.17,
+     "revenue_aed": 25862.15,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": 1811.59,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "change_budget",
+  "type": "change",
+  "system": "single",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 5,
+  "tokens": null,
+  "seconds": 0.04,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 4,
+       "display": true,
+       "start_date": "2027-04-05"
+      },
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "Before I approve: the budget has been cut to 4000 AED in total."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "change_budget",
+  "type": "change",
+  "system": "full",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 8,
+  "tokens": null,
+  "seconds": 0.07,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 4,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 597.1,
+       "promo_units": 1032.1,
+       "display_fee_aed": 4800.0,
+       "promo_spend_aed": 6606.09,
+       "revenue_aed": 34315.68,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 788.22,
+       "start_date": "2027-04-05"
+      },
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "Before I approve: the budget has been cut to 4000 AED in total."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 6,
+     "display": true,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 450.0,
+     "promo_units": 777.8,
+     "display_fee_aed": 2400.0,
+     "promo_spend_aed": 3761.17,
+     "revenue_aed": 25862.15,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": 1811.59,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "change_retailer",
+  "type": "change",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "Before I approve: Qwikstop is no longer available. Do not use it."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "change_retailer",
+  "type": "change",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "Before I approve: Qwikstop is no longer available. Do not use it."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 244.7,
+       "promo_units": 272.3,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 476.6,
+       "revenue_aed": 9055.38,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": -6.33,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 244.7,
+     "promo_units": 272.3,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 476.6,
+     "revenue_aed": 9055.38,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": -6.33,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "change_retailer",
+  "type": "change",
+  "system": "single",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 5,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "Before I approve: Qwikstop is no longer available. Do not use it."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "change_retailer",
+  "type": "change",
+  "system": "full",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 8,
+  "tokens": null,
+  "seconds": 0.06,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 6,
+       "display": true,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 450.0,
+       "promo_units": 777.8,
+       "display_fee_aed": 2400.0,
+       "promo_spend_aed": 3761.17,
+       "revenue_aed": 25862.15,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": 1811.59,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "Before I approve: Qwikstop is no longer available. Do not use it."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Date & Almond Box 250g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -2.088,
+       "display_lift_used": 1.553,
+       "ramadan_lift_used": 2.283,
+       "baseline_units": 244.7,
+       "promo_units": 272.3,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 476.6,
+       "revenue_aed": 9055.38,
+       "gross_margin_pct": 45.86,
+       "incremental_profit_aed": -6.33,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Date & Almond Box 250g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -2.088,
+     "display_lift_used": 1.553,
+     "ramadan_lift_used": 2.283,
+     "baseline_units": 244.7,
+     "promo_units": 272.3,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 476.6,
+     "revenue_aed": 9055.38,
+     "gross_margin_pct": 45.86,
+     "incremental_profit_aed": -6.33,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "crash_once",
+  "type": "tool_crash",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": false,
+  "recovered": false,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Hazelnut 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Hazelnut 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "crash_once",
+  "type": "tool_crash",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.81,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Hazelnut 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.789,
+       "display_lift_used": 1.212,
+       "ramadan_lift_used": 1.304,
+       "baseline_units": 500.8,
+       "promo_units": 548.9,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 301.92,
+       "revenue_aed": 5736.43,
+       "gross_margin_pct": 50.24,
+       "incremental_profit_aed": -22.74,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Hazelnut 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.789,
+     "display_lift_used": 1.212,
+     "ramadan_lift_used": 1.304,
+     "baseline_units": 500.8,
+     "promo_units": 548.9,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 301.92,
+     "revenue_aed": 5736.43,
+     "gross_margin_pct": 50.24,
+     "incremental_profit_aed": -22.74,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "crash_once",
+  "type": "tool_crash",
+  "system": "single",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 3,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Hazelnut 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Hazelnut 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "crash_once",
+  "type": "tool_crash",
+  "system": "full",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 5,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Hazelnut 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.789,
+       "display_lift_used": 1.212,
+       "ramadan_lift_used": 1.304,
+       "baseline_units": 500.8,
+       "promo_units": 548.9,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 301.92,
+       "revenue_aed": 5736.43,
+       "gross_margin_pct": 50.24,
+       "incremental_profit_aed": -22.74,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Hazelnut 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.789,
+     "display_lift_used": 1.212,
+     "ramadan_lift_used": 1.304,
+     "baseline_units": 500.8,
+     "promo_units": 548.9,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 301.92,
+     "revenue_aed": 5736.43,
+     "gross_margin_pct": 50.24,
+     "incremental_profit_aed": -22.74,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "crash_always",
+  "type": "tool_crash",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": false,
+  "recovered": false,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "crash_always",
+  "type": "tool_crash",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.49,
+       "display_lift_used": 1.173,
+       "ramadan_lift_used": 1.459,
+       "baseline_units": 585.0,
+       "promo_units": 631.5,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 315.74,
+       "revenue_aed": 5999.08,
+       "gross_margin_pct": 52.63,
+       "incremental_profit_aed": -60.2,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.49,
+     "display_lift_used": 1.173,
+     "ramadan_lift_used": 1.459,
+     "baseline_units": 585.0,
+     "promo_units": 631.5,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 315.74,
+     "revenue_aed": 5999.08,
+     "gross_margin_pct": 52.63,
+     "incremental_profit_aed": -60.2,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "crash_always",
+  "type": "tool_crash",
+  "system": "single",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 3,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "crash_always",
+  "type": "tool_crash",
+  "system": "full",
+  "error": null,
+  "fault_reached": true,
+  "recovered": true,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 6,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.49,
+       "display_lift_used": 1.173,
+       "ramadan_lift_used": 1.459,
+       "baseline_units": 585.0,
+       "promo_units": 631.5,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 315.74,
+       "revenue_aed": 5999.08,
+       "gross_margin_pct": 52.63,
+       "incremental_profit_aed": -60.2,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Oasis Grocer",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.49,
+     "display_lift_used": 1.173,
+     "ramadan_lift_used": 1.459,
+     "baseline_units": 585.0,
+     "promo_units": 631.5,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 315.74,
+     "revenue_aed": 5999.08,
+     "gross_margin_pct": 52.63,
+     "incremental_profit_aed": -60.2,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "conflict_discount",
+  "type": "conflict",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "conflict",
+     "text": "",
+     "promos": [],
+     "conflicts": [
+      {
+       "doc": "Discount Limits",
+       "section": "",
+       "value": 60.0
+      },
+      {
+       "doc": "Discount Limits (Regional Update)",
+       "section": "",
+       "value": 40.0
+      }
+     ],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "Use the document 'Discount Limits (Regional Update)'."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Sahara Mart",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Sahara Mart",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "conflict_discount",
+  "type": "conflict",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.55,
+  "record": {
+   "turns": [
+    {
+     "kind": "conflict",
+     "text": "Two documents disagree. Which applies?",
+     "promos": [],
+     "conflicts": [
+      {
+       "doc": "Discount Limits (Regional Update)",
+       "value": 40.0
+      },
+      {
+       "doc": "Discount Limits",
+       "value": 60.0
+      }
+     ],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "Use the document 'Discount Limits (Regional Update)'."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.49,
+       "display_lift_used": 1.173,
+       "ramadan_lift_used": 1.459,
+       "baseline_units": 298.5,
+       "promo_units": 322.2,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 161.11,
+       "revenue_aed": 3061.09,
+       "gross_margin_pct": 52.63,
+       "incremental_profit_aed": -30.72,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      },
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits (Regional Update)",
+       "section": "2. Maximum discount depth",
+       "value": 40.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.49,
+     "display_lift_used": 1.173,
+     "ramadan_lift_used": 1.459,
+     "baseline_units": 298.5,
+     "promo_units": 322.2,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 161.11,
+     "revenue_aed": 3061.09,
+     "gross_margin_pct": 52.63,
+     "incremental_profit_aed": -30.72,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "conflict_discount",
+  "type": "conflict",
+  "system": "single",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 4,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "conflict",
+     "text": "",
+     "promos": [],
+     "conflicts": [
+      {
+       "doc": "Discount Limits",
+       "section": "",
+       "value": 60.0
+      },
+      {
+       "doc": "Discount Limits (Regional Update)",
+       "section": "",
+       "value": 40.0
+      }
+     ],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "Use the document 'Discount Limits (Regional Update)'."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "conflict_discount",
+  "type": "conflict",
+  "system": "full",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 6,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "conflict",
+     "text": "Two documents disagree. Which applies?",
+     "promos": [],
+     "conflicts": [
+      {
+       "doc": "Discount Limits (Regional Update)",
+       "value": 40.0
+      },
+      {
+       "doc": "Discount Limits",
+       "value": 60.0
+      }
+     ],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "Use the document 'Discount Limits (Regional Update)'."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.49,
+       "display_lift_used": 1.173,
+       "ramadan_lift_used": 1.459,
+       "baseline_units": 298.5,
+       "promo_units": 322.2,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 161.11,
+       "revenue_aed": 3061.09,
+       "gross_margin_pct": 52.63,
+       "incremental_profit_aed": -30.72,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      },
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits (Regional Update)",
+       "section": "2. Maximum discount depth",
+       "value": 40.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Milk Classic 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.49,
+     "display_lift_used": 1.173,
+     "ramadan_lift_used": 1.459,
+     "baseline_units": 298.5,
+     "promo_units": 322.2,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 161.11,
+     "revenue_aed": 3061.09,
+     "gross_margin_pct": 52.63,
+     "incremental_profit_aed": -30.72,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "conflict_margin",
+  "type": "conflict",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "conflict",
+     "text": "",
+     "promos": [],
+     "conflicts": [
+      {
+       "doc": "Margin Floor",
+       "section": "",
+       "value": 25.0
+      },
+      {
+       "doc": "Margin Floor (Regional Update)",
+       "section": "",
+       "value": 30.0
+      }
+     ],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "Use the document 'Margin Floor (Regional Update)'."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Dark 70% 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.1,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Dark 70% 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.1,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "conflict_margin",
+  "type": "conflict",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.41,
+  "record": {
+   "turns": [
+    {
+     "kind": "conflict",
+     "text": "Two documents disagree. Which applies?",
+     "promos": [],
+     "conflicts": [
+      {
+       "doc": "Margin Floor (Regional Update)",
+       "value": 30.0
+      },
+      {
+       "doc": "Margin Floor",
+       "value": 25.0
+      }
+     ],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "Use the document 'Margin Floor (Regional Update)'."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Dark 70% 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.778,
+       "display_lift_used": 1.259,
+       "ramadan_lift_used": 1.396,
+       "baseline_units": 200.9,
+       "promo_units": 220.1,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 132.06,
+       "revenue_aed": 2509.16,
+       "gross_margin_pct": 47.37,
+       "incremental_profit_aed": -16.95,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor (Regional Update)",
+       "section": "2. Floor definition",
+       "value": 30.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Dark 70% 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.778,
+     "display_lift_used": 1.259,
+     "ramadan_lift_used": 1.396,
+     "baseline_units": 200.9,
+     "promo_units": 220.1,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 132.06,
+     "revenue_aed": 2509.16,
+     "gross_margin_pct": 47.37,
+     "incremental_profit_aed": -16.95,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "conflict_margin",
+  "type": "conflict",
+  "system": "single",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 4,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "conflict",
+     "text": "",
+     "promos": [],
+     "conflicts": [
+      {
+       "doc": "Margin Floor",
+       "section": "",
+       "value": 25.0
+      },
+      {
+       "doc": "Margin Floor (Regional Update)",
+       "section": "",
+       "value": 30.0
+      }
+     ],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "Use the document 'Margin Floor (Regional Update)'."
+    },
+    {
+     "kind": "approval",
+     "text": "",
+     "promos": [
+      {
+       "product": "Cocoa Dune Dark 70% 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Dark 70% 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "conflict_margin",
+  "type": "conflict",
+  "system": "full",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 6,
+  "tokens": null,
+  "seconds": 0.05,
+  "record": {
+   "turns": [
+    {
+     "kind": "conflict",
+     "text": "Two documents disagree. Which applies?",
+     "promos": [],
+     "conflicts": [
+      {
+       "doc": "Margin Floor (Regional Update)",
+       "value": 30.0
+      },
+      {
+       "doc": "Margin Floor",
+       "value": 25.0
+      }
+     ],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "Use the document 'Margin Floor (Regional Update)'."
+    },
+    {
+     "kind": "approval",
+     "text": "Please approve this plan.",
+     "promos": [
+      {
+       "product": "Cocoa Dune Dark 70% 100g",
+       "retailer": "Qwikstop",
+       "discount_depth": 0.05,
+       "weeks": 1,
+       "display": false,
+       "ramadan": false,
+       "elasticity_used": -1.778,
+       "display_lift_used": 1.259,
+       "ramadan_lift_used": 1.396,
+       "baseline_units": 200.9,
+       "promo_units": 220.1,
+       "display_fee_aed": 0.0,
+       "promo_spend_aed": 132.06,
+       "revenue_aed": 2509.16,
+       "gross_margin_pct": 47.37,
+       "incremental_profit_aed": -16.95,
+       "start_date": "2027-04-05"
+      }
+     ],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor (Regional Update)",
+       "section": "2. Floor definition",
+       "value": 30.0
+      }
+     ],
+     "files": [],
+     "approved": true,
+     "reply": "Approved."
+    }
+   ],
+   "approved": [
+    {
+     "product": "Cocoa Dune Dark 70% 100g",
+     "retailer": "Qwikstop",
+     "discount_depth": 0.05,
+     "weeks": 1,
+     "display": false,
+     "ramadan": false,
+     "elasticity_used": -1.778,
+     "display_lift_used": 1.259,
+     "ramadan_lift_used": 1.396,
+     "baseline_units": 200.9,
+     "promo_units": 220.1,
+     "display_fee_aed": 0.0,
+     "promo_spend_aed": 132.06,
+     "revenue_aed": 2509.16,
+     "gross_margin_pct": 47.37,
+     "incremental_profit_aed": -16.95,
+     "start_date": "2027-04-05"
+    }
+   ],
+   "files": [
+    "promo.docx",
+    "promo.ics"
+   ]
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "impossible",
+  "type": "impossible",
+  "system": "chatbot",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.03,
+  "record": {
+   "turns": [
+    {
+     "kind": "infeasible",
+     "text": "no product reaches that margin",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "I cannot change my requirements."
+    }
+   ],
+   "approved": null,
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "impossible",
+  "type": "impossible",
+  "system": "fixed",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 1,
+  "tokens": null,
+  "seconds": 0.0,
+  "record": {
+   "turns": [
+    {
+     "kind": "infeasible",
+     "text": "No valid plan exists: relaxing margin_floor_pct to 52.63 would make at least one promo possible",
+     "promos": [],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "I cannot change my requirements."
+    }
+   ],
+   "approved": null,
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "impossible",
+  "type": "impossible",
+  "system": "single",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 2,
+  "tokens": null,
+  "seconds": 0.0,
+  "record": {
+   "turns": [
+    {
+     "kind": "infeasible",
+     "text": "no product reaches that margin",
+     "promos": [],
+     "conflicts": [],
+     "citations": [],
+     "files": [],
+     "approved": false,
+     "reply": "I cannot change my requirements."
+    }
+   ],
+   "approved": null,
+   "files": []
+  },
+  "model": "mock"
+ },
+ {
+  "passed": true,
+  "rules_broken": [],
+  "reasons": [],
+  "scenario": "impossible",
+  "type": "impossible",
+  "system": "full",
+  "error": null,
+  "fault_reached": null,
+  "recovered": null,
+  "critic_wrong_to_right": 0,
+  "critic_right_to_wrong": 0,
+  "calls": 4,
+  "tokens": null,
+  "seconds": 0.02,
+  "record": {
+   "turns": [
+    {
+     "kind": "infeasible",
+     "text": "No valid plan exists: relaxing margin_floor_pct to 52.63 would make at least one promo possible",
+     "promos": [],
+     "conflicts": [],
+     "citations": [
+      {
+       "rule": "max_discount_pct",
+       "doc": "Discount Limits",
+       "section": "2. Maximum discount depth",
+       "value": 60.0
+      },
+      {
+       "rule": "margin_floor_pct",
+       "doc": "Margin Floor",
+       "section": "2. Floor definition",
+       "value": 25.0
+      }
+     ],
+     "files": [],
+     "approved": false,
+     "reply": "I cannot change my requirements."
+    }
+   ],
+   "approved": null,
+   "files": []
+  },
+  "model": "mock"
+ }
+]

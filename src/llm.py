@@ -64,6 +64,8 @@ class GeminiBackend:
             if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc):
                 raise RateLimitError(str(exc)) from exc
             raise LLMError(str(exc)) from exc
+        usage = getattr(resp, "usage_metadata", None)
+        self.last_tokens = getattr(usage, "total_token_count", None)
         return resp.text
 
 

@@ -44,6 +44,18 @@ python data/make_data.py
 To use Gemini, copy `.env.example` to `.env`, fill in the key and choose
 "Gemini" in the sidebar. This makes real API calls.
 
+## Evaluation
+
+The scenarios, systems and pass rule are fixed in `eval/PLAN_LOCKED.md`.
+
+```
+.venv/bin/python -m eval.runner           # mock dry run, writes eval/mock/
+.venv/bin/python -m eval.runner --real    # Gemini, writes eval/real/ (500 calls at most)
+```
+
+Run the same command again after a stop: finished runs are skipped and the
+call count carries on. Mock results only show that the harness runs.
+
 ## Layout
 - `app.py`: the Streamlit screen.
 - `src/session.py`: one run as the app sees it.

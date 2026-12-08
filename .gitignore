@@ -7,3 +7,6 @@ __pycache__/
 .pytest_cache/
 data/promo.db
 data/truth.json
+# raw mock outputs (real ones are kept)
+eval/mock/runs/
+eval/mock/calls.json
