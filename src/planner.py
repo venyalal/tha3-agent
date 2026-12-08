@@ -1,142 +1,119 @@
-"""Planner: turns a user message into a goal, constraints and a task
-graph, then revises that graph every time a result or a diagnosis
-comes back.
+"""Planner: reads the user's message, then decides with the model which
+tasks to run, and changes that list when something unexpected happens.
 
-Two different kinds of decision live here, deliberately kept apart:
-  - extract() is an LLM call (tag "planner.extract"): free text in,
-    structured goal/constraints/missing_fields out.
-  - build_task_graph() and revise() are plain code: given constraints
-    or a Diagnosis, they decide what tasks exist next. No LLM call
-    reorders or drops a task -- that is a runtime decision made from
-    the diagnosis category, not from asking a model what to do.
+Model-decided: which task kinds, how many, their order and
+dependencies, and after a trigger whether to continue, add, drop,
+reorder or stop.
+Code-decided: the menu of kinds, which agent owns each kind, validation
+of the list, and when the Planner is consulted at all.
 
-Every new or edited task list is passed through
-src.state.check_acyclic() before it replaces the old one; a graph that
-fails that check is discarded and the previous (valid) list is kept.
+The Planner is consulted (one model call, tag "planner.plan") only on
+these triggers; the trigger string is put in the prompt:
+  "start"                        first plan, no tasks yet
+  "critic rejected: ..."         the Critic rejected the proposed plan
+  "analyst needs information: ..."
+  "unexpected result: ..."       retrieval found nothing, or a query was empty
+  "bad tool call: ..."           unusable tool name, arguments or reply
+  "tool fallback: ..."           a failed tool was replaced by a substitute
+  "conflict settled: ..."        the user chose between two documents
+  "relaxation accepted: ..."     the user relaxed an infeasible constraint
+  "budget cut: ..."              the plan no longer fits the budget
+  "retailer dropped: ..."        the plan used a retailer that is gone
+  "user edit: ..."               the user changed the plan at approval
+  "user answered: ..."           the answer to an ask_user task
+  "new constraints: ..."         after an escalation
+  "guardrail: ..."               finalise was reached with no proposed plan
+  "no runnable task"             the list ran out without finalising
+A task that returns what was expected does not call the Planner.
+
+An invalid or cyclic list is sent back to the model once with the
+error; if the second list is also invalid the user is asked.
 """
 
-from src import diagnose, llm, state
-from src.schemas import PlannerExtraction
+import json
 
-REQUIRED_FIELDS = ["budget_aed", "products", "start_date"]
+from src import llm, state
+from src.schemas import PlannerExtraction, PlanReply
+
+OWNERS = {
+    "retrieve": "analyst", "query": "analyst", "simulate": "analyst", "optimise": "analyst",
+    "compare": "analyst", "ask_user": "planner", "review": "critic", "finalise": "planner",
+}
+MAX_TASKS = 12
+
+TOOLS = {
+    "retrieve": "search the policy documents (discount ceiling, margin floor, retailer terms, past results)",
+    "query": "run a SELECT on tables products, retailers, sales",
+    "simulate": "simulate chosen promos; can propose them as the plan",
+    "optimise": "search for the best portfolio of promos under the constraints and propose it",
+    "compare": "simulate several options side by side without proposing one",
+    "ask_user": "ask the user a question",
+    "review": "the Critic checks the proposed plan",
+    "finalise": "ask the user to approve the plan, then write the files",
+}
+
+
+class InvalidPlan(Exception):
+    pass
 
 
 def extract(user_message):
-    """One LLM call: parse the user's message into goal/constraints.
-    Returns a PlannerExtraction. missing_fields lists any of
-    REQUIRED_FIELDS the model could not find in the message."""
-    prompt = f"Extract the promo-planning goal and constraints from this message:\n{user_message}"
+    """One model call: parse the user's message into goal/constraints."""
+    prompt = (
+        "Extract the promo-planning goal and constraints from this message. "
+        f"Reply with JSON matching {json.dumps(PlannerExtraction.model_json_schema())}\n"
+        f"Message: {user_message}"
+    )
     return llm.call(prompt, PlannerExtraction, tag="planner.extract")
 
 
 def missing_from_constraints(constraints):
-    """Which of budget/products/start_date are absent from a constraints
-    dict. Pure code; used both right after extract() and again after
-    every answer the user gives, until nothing is missing."""
-    missing = []
-    if not constraints.get("budget_aed"):
-        missing.append("budget_aed")
-    if not constraints.get("products"):
-        missing.append("products")
-    if not constraints.get("start_date"):
-        missing.append("start_date")
-    return missing
+    """Which of budget/products/start_date are absent. Pure code."""
+    return [f for f in ("budget_aed", "products", "start_date") if not constraints.get(f)]
 
 
-def missing_required(extraction):
-    constraints = {
-        "budget_aed": extraction.budget_aed,
-        "products": extraction.products,
-        "start_date": extraction.start_date,
-    }
-    missing = missing_from_constraints(constraints)
-    for field in extraction.missing_fields:
-        if field not in missing:
-            missing.append(field)
-    return missing
-
-
-def build_task_graph(constraints):
-    """The initial task skeleton: gather rules and past evidence, then
-    optimise, then have the Critic review, then finalize. This shape
-    is a fixed template -- the dynamic part is what revise() does to
-    it afterwards, in response to results and diagnoses."""
-    tasks = [
-        {"id": "t1_rules", "description": "retrieve discount and margin rules", "owner": "analyst", "depends_on": [], "status": "pending"},
-        {"id": "t2_history", "description": "retrieve past promo results", "owner": "analyst", "depends_on": [], "status": "pending"},
-        {"id": "t3_optimise", "description": "find the best feasible promo", "owner": "analyst", "depends_on": ["t1_rules", "t2_history"], "status": "pending"},
-        {"id": "t4_review", "description": "critic review of the proposed plan", "owner": "critic", "depends_on": ["t3_optimise"], "status": "pending"},
-        {"id": "t5_finalize", "description": "human approval and export", "owner": "planner", "depends_on": ["t4_review"], "status": "pending"},
-    ]
-    state.check_acyclic(tasks)
+def check_tasks(new_tasks, done_tasks):
+    """Return the full task list (finished tasks first, then the new
+    ones as pending). A new task reusing a finished id means "run it
+    again". Raises InvalidPlan."""
+    ids = [t["id"] for t in new_tasks]
+    if not ids:
+        raise InvalidPlan("the task list is empty; use decision 'stop' to stop")
+    if len(ids) != len(set(ids)):
+        raise InvalidPlan("task ids must be unique")
+    if len(ids) > MAX_TASKS:
+        raise InvalidPlan(f"at most {MAX_TASKS} tasks")
+    for t in new_tasks:
+        if t["owner"] != OWNERS[t["kind"]]:
+            raise InvalidPlan(f"task {t['id']}: kind {t['kind']} is owned by {OWNERS[t['kind']]}")
+    tasks = [t for t in done_tasks if t["id"] not in ids]
+    tasks += [dict(t, status="pending") for t in new_tasks]
+    try:
+        state.check_acyclic(tasks)
+    except state.CyclicGraphError as exc:
+        raise InvalidPlan(str(exc)) from exc
     return tasks
 
 
-def _next_id(tasks, prefix):
-    n = sum(1 for t in tasks if t["id"].startswith(prefix))
-    return f"{prefix}{n + 1}"
-
-
-def revise(tasks, diagnosis):
-    """Pure-code reaction to a Diagnosis: add, drop or reorder tasks.
-    Returns a new task list; raises CyclicGraphError (propagated) only
-    if the *caller* then tries to commit a bad list -- revise() itself
-    only ever builds well-formed additions, so callers that want the
-    "reject cyclic graphs" behaviour should check_acyclic() the result
-    before accepting it (src.graph does this)."""
-    new_tasks = [dict(t) for t in tasks]
-    payload = dict(diagnosis.detail)
-
-    if diagnosis.category == diagnose.MISSING_INFO:
-        new_tasks.append({
-            "id": _next_id(new_tasks, "ask_"), "description": "ask the user for missing input",
-            "owner": "planner", "depends_on": [], "status": "pending", "payload": payload,
-        })
-    elif diagnosis.category == diagnose.CONFLICT:
-        new_tasks.append({
-            "id": _next_id(new_tasks, "conflict_"), "description": "show conflicting sources and ask the user",
-            "owner": "planner", "depends_on": [], "status": "pending", "payload": payload,
-        })
-    elif diagnosis.category == diagnose.TOOL_FAULT:
-        action = diagnosis.detail.get("action", "retry")
-        new_tasks.append({
-            "id": _next_id(new_tasks, f"{action}_"), "description": f"{action} {diagnosis.detail.get('tool')}",
-            "owner": "analyst", "depends_on": [], "status": "pending", "payload": payload,
-        })
-    elif diagnosis.category == diagnose.INFEASIBLE:
-        new_tasks.append({
-            "id": _next_id(new_tasks, "relax_"), "description": "offer the smallest constraint relaxation",
-            "owner": "planner", "depends_on": [], "status": "pending", "payload": payload,
-        })
-    elif diagnosis.category == diagnose.PLAN_FAULT:
-        new_tasks.append({
-            "id": _next_id(new_tasks, "replan_"), "description": "rebuild the task graph from the goal",
-            "owner": "planner", "depends_on": [], "status": "pending", "payload": payload,
-        })
-
-    return new_tasks
-
-
-def apply_edit(tasks, edited_task_ids):
-    """A user edit touches one or more constraints; only the tasks that
-    depend (directly or transitively) on the edited task ids need to
-    rerun. Everything else keeps its "done" status and evidence."""
-    by_id = {t["id"]: t for t in tasks}
-    affected = set(edited_task_ids)
-    changed = True
-    while changed:
-        changed = False
-        for t in tasks:
-            if t["id"] in affected:
-                continue
-            if any(dep in affected for dep in t["depends_on"]):
-                affected.add(t["id"])
-                changed = True
-
-    new_tasks = []
-    for t in tasks:
-        t = dict(t)
-        if t["id"] in affected and t["status"] in ("done", "failed"):
-            t["status"] = "pending"
-        new_tasks.append(t)
-    return new_tasks
+def decide(context, tasks):
+    """Ask the model what to do next. Returns (PlanReply, new task list).
+    Tries twice; the second prompt carries the first error."""
+    done = [t for t in tasks if t["status"] in ("done", "dropped")]
+    error = None
+    for _ in range(2):
+        prompt = (
+            "You are the Planner of a promo-planning team. Decide which tasks to run next. "
+            "Task kinds and tools are listed in the context. 'tasks' must hold every task still to run; "
+            "finished tasks are kept for you, and reusing a finished id runs it again. "
+            "Use decision 'continue' to leave the remaining list unchanged.\n"
+            f"Reply with JSON matching {json.dumps(PlanReply.model_json_schema())}\n"
+            f"CONTEXT: {json.dumps(dict(context, tools=TOOLS, error_in_your_last_reply=error), default=str)}"
+        )
+        try:
+            reply = llm.call(prompt, PlanReply, tag="planner.plan")
+            if reply.decision == "stop" or (reply.decision == "continue" and tasks):
+                return reply, tasks
+            return reply, check_tasks([t.model_dump() for t in reply.tasks], done)
+        except (InvalidPlan, llm.LLMError) as exc:
+            error = str(exc)[:500]
+    raise InvalidPlan(error)

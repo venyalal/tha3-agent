@@ -42,28 +42,60 @@ Agents (mock LLM backend only):
   Counts calls, retries rate limits with backoff, caps calls per run.
 - `src/state.py` -- the shared state dict (goal, constraints, task
   graph, evidence, trace, ...) and `check_acyclic()`.
-- `src/planner.py` -- extracts goal/constraints, builds the initial
-  task graph, and revises it (add/drop/reorder tasks) from a
-  `Diagnosis`.
-- `src/analyst.py` -- picks a tool and arguments for one task, runs it,
-  and records evidence with citations.
-- `src/critic.py` -- independent, code-only review: recomputes the
-  simulator result and re-checks retrieved rules, without reading the
-  Analyst's reasoning.
-- `src/tools/optimiser.py` -- grid search over discount/weeks/display
-  for the best incremental profit under budget and margin-floor
-  constraints; reports the smallest relaxation if infeasible.
+- `src/planner.py` -- extracts goal/constraints; the model chooses the
+  task list at run time and may change it on the triggers listed in the
+  file's docstring.
+- `src/analyst.py` -- the model picks a tool and arguments for one task
+  (or asks the Planner for information); code runs the tool.
+- `src/critic.py` -- code checks (recomputed numbers, rules,
+  constraints), then one model call on fit with the user's goal. Never
+  sees the Analyst's reasoning.
+- `src/tools/optimiser.py` -- chooses a portfolio of promos sharing one
+  budget (at most one per product and retailer); reports the smallest
+  relaxation if infeasible.
 - `src/diagnose.py` -- pure-code failure classifier (TOOL_FAULT,
   PLAN_FAULT, MISSING_INFO, CONFLICT, INFEASIBLE). No LLM involved.
 - `src/faults.py` -- injectable failures for tests and the CLI demo.
 - `src/graph.py` -- the LangGraph loop wiring the above together, with
-  `interrupt()` at every point a human is needed, and a checkpointer
-  so an edit only replans the affected tasks.
-- `src/run.py` -- CLI demo: `python -m src.run --mock [--fault NAME]`.
+  `interrupt()` wherever a human is needed, and a checkpointer.
+  Finished tasks and evidence are kept when the plan changes.
+- `src/run.py` -- CLI demo:
+  `python -m src.run --mock [--goal NAME] [--fault NAME]`.
 - `tests/` -- pytest tests for every tool, every code check, and the
   full graph loop (normal run, missing info, each fault, critic
   rejection/escalation, user edit, infeasible goal, call cap, no
   document without approval).
+
+## What the model decides and what code decides
+Model-decided (one call each):
+- reading the goal and constraints from the user's message;
+- which tasks to run, how many, in what order and with which
+  dependencies, and after a trigger whether to continue, add, drop,
+  reorder or stop;
+- the Analyst's tool and arguments (optimiser limits can only be made
+  tighter than the user's);
+- whether a plan that passed the code checks fits the user's goal.
+
+Code-decided, which the model cannot change:
+- the menu of task kinds (retrieve, query, simulate, optimise, compare,
+  ask_user, review, finalise) and which agent owns each;
+- when the Planner is consulted, and validation of its list (cycles,
+  unknown dependencies, at most 12 tasks);
+- all numbers, the portfolio search and the failure diagnosis;
+- rules retrieved before a review, an approved review before finalise,
+  human approval before files, the call cap (default 25);
+- retry once, then a substitute (only `rag` has one: reading the
+  documents directly), otherwise stop and tell the user;
+- escalation after 3 rejections; a failed budget, margin or policy check
+  cannot be overridden, only the constraint changed.
+
+Limits:
+- Tests and the demo use a scripted mock. They show that the loop runs
+  whatever valid list it is given, not how well a real model plans. No
+  real model has been run yet.
+- Optimised promos all start on the requested date, and Ramadan is not
+  applied from the date in the agent loop.
+- Retailer terms documents are retrievable but not checked by code.
 
 ## Setup
 ```
@@ -109,5 +141,5 @@ from the environment) for a later layer that will call Gemini for real.
 This repo (synthetic data generator, database tool, simulator, RAG, document
 writers, docs_kb, the Planner/Analyst/Critic agents, the LangGraph loop,
 diagnosis and fault injection, and all tests) was written by Claude
-(Anthropic, Claude Sonnet 5), acting as a coding agent under human direction,
+(Anthropic, Claude Sonnet models, including Claude Sonnet 5.5), acting as a coding agent under human direction,
 across several automated sessions. No other AI assistance was used.

@@ -57,7 +57,9 @@ class GeminiBackend:
 
     def generate(self, prompt, tag):
         try:
-            resp = self.client.models.generate_content(model=self.model, contents=prompt)
+            resp = self.client.models.generate_content(
+                model=self.model, contents=prompt, config={"response_mime_type": "application/json"},
+            )
         except Exception as exc:
             if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc):
                 raise RateLimitError(str(exc)) from exc

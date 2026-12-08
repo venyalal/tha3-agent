@@ -4,13 +4,13 @@ PRODUCTS = ["Cocoa Dune Milk Classic 100g", "Cocoa Dune Dark 70% 100g"]
 RETAILERS = ["Sahara Mart", "Oasis Grocer"]
 
 
-def test_feasible_goal_returns_best_within_budget_and_margin():
+def test_feasible_goal_returns_a_portfolio_within_one_budget():
     r = optimise(PRODUCTS, RETAILERS, budget_aed=5000, margin_floor_pct=25.0)
     assert r["feasible"] is True
-    best = r["best"]
-    assert best["promo_spend_aed"] <= 5000
-    assert best["gross_margin_pct"] >= 25.0
-    assert best["discount_depth"] <= 0.60
+    assert r["total_spend_aed"] <= 5000
+    pairs = [(p["product"], p["retailer"]) for p in r["promos"]]
+    assert len(pairs) == len(set(pairs))
+    assert all(p["gross_margin_pct"] >= 25.0 and p["discount_depth"] <= 0.60 for p in r["promos"])
 
 
 def test_infeasible_tiny_budget_reports_budget_as_binding():

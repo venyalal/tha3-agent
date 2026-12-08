@@ -3,8 +3,9 @@
 Everything is a plain dict so it can be checkpointed and written to a
 JSONL trace without any custom serialisation code. A task is:
 
-    {"id": str, "description": str, "owner": "planner"|"analyst"|"critic",
-     "depends_on": [task_id, ...], "status": "pending"|"done"|"failed"|"dropped"}
+    {"id": str, "kind": str, "description": str, "why": str,
+     "owner": "planner"|"analyst"|"critic", "depends_on": [task_id, ...],
+     "status": "pending"|"done"|"failed"|"dropped"}
 
 check_acyclic() is the one piece of code every new or edited task list
 must pass before it is accepted; it is a plain depth-first search, no
@@ -70,6 +71,12 @@ class AgentState(TypedDict, total=False):
     user_message: str
     done: bool
     out_dir: str
+    trigger: str  # why the Planner must be consulted next ("" = it need not)
+    pending: Optional[dict]  # a question waiting for the human
+    rules: dict  # rule name -> {"value", "doc", "section"}
+    settled: dict  # section title -> document the user chose
+    review_ok: str  # the plan (as JSON) that passed review
+    stop_reason: str
 
 
 def new_state(user_message, out_dir="."):
@@ -88,6 +95,12 @@ def new_state(user_message, out_dir="."):
         "tool_failures": {},
         "done": False,
         "out_dir": out_dir,
+        "trigger": "",
+        "pending": None,
+        "rules": {},
+        "settled": {},
+        "review_ok": "",
+        "stop_reason": "",
     }
 
 

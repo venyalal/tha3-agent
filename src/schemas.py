@@ -3,7 +3,7 @@
 Each schema names exactly what a backend (mock or Gemini) must return
 for one kind of call. src.llm.call() validates every reply against one
 of these before anyone downstream touches it; a reply that does not
-match raises LLMError, which src.diagnose treats as a tool fault.
+match raises LLMError.
 """
 
 from typing import Literal, Optional
@@ -23,18 +23,36 @@ class PlannerExtraction(BaseModel):
     missing_fields: list[str] = []
 
 
-class PlannerTaskEdit(BaseModel):
-    """A single extra task the Planner wants to add after seeing a result."""
+class TaskSpec(BaseModel):
+    """One task the Planner wants to run. The kinds are a fixed safe menu."""
 
     id: str
+    kind: Literal["retrieve", "query", "simulate", "optimise", "compare", "ask_user", "review", "finalise"]
     description: str
     owner: Literal["planner", "analyst", "critic"]
     depends_on: list[str] = []
+    why: str
+
+
+class PlanReply(BaseModel):
+    """The Planner's decision. `tasks` is the whole list still to be run."""
+
+    decision: Literal["continue", "add", "drop", "reorder", "stop"]
+    reason: str
+    tasks: list[TaskSpec] = []
 
 
 class AnalystChoice(BaseModel):
-    """Which tool the Analyst picks for one task, and its arguments."""
+    """Which tool the Analyst picks for one task, and its arguments.
+    "need_info" sends a request back to the Planner instead."""
 
-    tool: Literal["database", "rag", "simulator", "optimiser"]
-    arguments: dict
+    tool: Literal["database", "rag", "simulator", "optimiser", "compare", "need_info"]
+    arguments: dict = {}
+    reason: str
+
+
+class CriticJudgement(BaseModel):
+    """The Critic's one model call: does the plan fit what the user asked?"""
+
+    fits_goal: bool
     reason: str

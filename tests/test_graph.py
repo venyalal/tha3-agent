@@ -1,3 +1,6 @@
+"""Whole-loop tests on mock models."""
+
+import json
 import os
 import uuid
 
@@ -7,335 +10,265 @@ from langgraph.types import Command
 from src import llm
 from src.faults import FaultInjector
 from src.graph import build_graph
+from src.run import GOALS, ScriptedBackend, answer_interrupt, tasks_for
 from src.state import new_state
-from src.tools.optimiser import optimise as run_optimiser
-
-PRODUCT = "Cocoa Dune Date & Almond Box 250g"
-USER_MESSAGE = f"Plan a promo for {PRODUCT}, budget 4000 AED, starting 2026-03-01."
-
-EXTRACTION = {
-    "goal": f"plan a promo for {PRODUCT}",
-    "products": [PRODUCT],
-    "retailers": ["Sahara Mart", "Oasis Grocer"],
-    "budget_aed": 4000,
-    "margin_floor_pct": 25.0,
-    "start_date": "2026-03-01",
-    "missing_fields": [],
-}
 
-RULES_CHOICE = {
-    "tool": "rag", "arguments": {"question": "What is the maximum discount depth allowed?"},
-    "reason": "check the discount ceiling",
-}
-HISTORY_CHOICE = {
-    "tool": "rag", "arguments": {"question": "What were past promo results?"},
-    "reason": "check past performance",
-}
-
-
-def optimise_choice(budget_aed=4000, retailers=("Sahara Mart", "Oasis Grocer"), margin_floor_pct=25.0):
-    return {
-        "tool": "optimiser",
-        "arguments": {
-            "products": [PRODUCT], "retailers": list(retailers),
-            "budget_aed": budget_aed, "margin_floor_pct": margin_floor_pct,
-        },
-        "reason": "search for the best feasible promo",
-    }
-
-
-def make_app(scripts, max_calls=25, faults=None):
-    llm.configure(llm.MockBackend(scripts), max_calls=max_calls)
-    return build_graph(faults=faults)
-
-
-def drive(app, state, answers):
-    """Run to completion, resuming each interrupt with the next scripted
-    answer. Returns the final state dict."""
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-    result = app.invoke(state, config=config)
-    for answer in answers:
-        assert "__interrupt__" in result, "ran out of interrupts before the scripted answers did"
-        result = app.invoke(Command(resume=answer), config=config)
-    return result
-
-
-def by_id(tasks):
-    return {t["id"]: t for t in tasks}
-
-
-# ---------- normal run / approval gate ----------
-
-
-def test_normal_run_writes_files_after_approval(tmp_path):
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice()],
-    })
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    result = drive(app, state, [{"decision": "approve"}])
-
-    assert result["done"] is True
-    assert result["proposed_plan"] is not None
-    assert os.path.exists(os.path.join(tmp_path, "promo.ics"))
-    assert os.path.exists(os.path.join(tmp_path, "promo.docx"))
-    assert result["plan_version"] >= 1
-
-
-def test_no_document_without_approval(tmp_path):
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice()],
-    })
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    result = drive(app, state, [{"decision": "reject", "reason": "not interested"}])
-
-    assert result["done"] is True
-    assert not os.path.exists(os.path.join(tmp_path, "promo.ics"))
-    assert not os.path.exists(os.path.join(tmp_path, "promo.docx"))
-
-
-# ---------- missing info ----------
-
-
-def test_missing_info_is_asked_mid_graph_and_resumed(tmp_path):
-    extraction = dict(EXTRACTION, budget_aed=None, missing_fields=["budget_aed"])
-    app = make_app({
-        "planner.extract": [extraction],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice()],
-    })
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-
-    result = app.invoke(state, config=config)
-    interrupt = result["__interrupt__"][0].value
-    assert interrupt["type"] == "missing_info"
-    assert interrupt["missing_fields"] == ["budget_aed"]
-
-    result = app.invoke(Command(resume={"budget_aed": 4000}), config=config)
-    result = app.invoke(Command(resume={"decision": "approve"}), config=config)
-    assert result["done"] is True
-    assert result["constraints"]["budget_aed"] == 4000
-
-
-# ---------- each injectable fault ----------
-
-
-def test_fault_cut_budget_reoptimises_once_mid_run(tmp_path):
-    faults = FaultInjector(fault="cut_budget", new_budget_aed=2000.0)
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice(4000), optimise_choice(2000)],
-    }, faults=faults)
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    result = drive(app, state, [{"decision": "approve"}])
-
-    assert result["done"] is True
-    assert result["constraints"]["budget_aed"] == 2000.0
-    assert result["plan_version"] == 2
-    cut_entries = [e for e in result["trace"] if e["tool"] is None and e["agent"] == "faults"]
-    assert cut_entries and "cut from 4000" in cut_entries[0]["reason"]
-    reopt_entries = [e for e in result["trace"] if "reoptimising" in (e["reason"] or "")]
-    assert reopt_entries and reopt_entries[0]["plan_version"] == 2
-
-
-def test_fault_crash_tool_once_retries_then_succeeds(tmp_path):
-    faults = FaultInjector(fault="crash_tool_once", crash_tool="rag")
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [RULES_CHOICE, RULES_CHOICE, HISTORY_CHOICE, optimise_choice()],
-    }, faults=faults)
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    result = drive(app, state, [{"decision": "approve"}])
-
-    assert result["done"] is True
-    assert by_id(result["tasks"])["t1_rules"]["status"] == "done"
-    assert result["tool_failures"]["rag"] == 1
-
-
-def test_fault_crash_tool_always_falls_back_by_dropping_the_task(tmp_path):
-    faults = FaultInjector(fault="crash_tool_always", crash_tool="rag")
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [RULES_CHOICE, RULES_CHOICE, HISTORY_CHOICE, optimise_choice()],
-    }, faults=faults)
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    result = drive(app, state, [{"decision": "approve"}])
-
-    assert result["done"] is True
-    # the fault crashes every "rag" call, not just t1's: by the time t2
-    # also tries rag, tool_failures["rag"] is already nonzero, so t2 is
-    # dropped on its very first (also failing) attempt, with no retry.
-    assert by_id(result["tasks"])["t1_rules"]["status"] == "dropped"
-    assert by_id(result["tasks"])["t2_history"]["status"] == "dropped"
-    assert result["tool_failures"]["rag"] == 3
-    fallback_entries = [e for e in result["trace"] if "falling back" in (e["reason"] or "")]
-    assert len(fallback_entries) == 2
-
-
-def test_fault_add_conflicting_doc_asks_the_user(tmp_path):
-    faults = FaultInjector(fault="add_conflicting_doc")
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice()],
-    }, faults=faults)
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-
-    result = app.invoke(state, config=config)
-    interrupt = result["__interrupt__"][0].value
-    assert interrupt["type"] == "conflict"
-    values = {s["value_pct"] for s in interrupt["sources"]}
-    assert values == {60.0, 80.0}
-
-    result = app.invoke(
-        Command(resume={"decision": "keep_primary_policy_document"}), config=config,
-    )
-    assert by_id(result["tasks"])["t1_rules"]["status"] == "dropped"
-
-    result = app.invoke(Command(resume={"decision": "approve"}), config=config)
-    assert result["done"] is True
-
-
-def test_fault_drop_retailer_removes_it_from_the_search(tmp_path):
-    faults = FaultInjector(fault="drop_retailer", drop="Qwikstop")
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [
-            RULES_CHOICE, HISTORY_CHOICE,
-            optimise_choice(retailers=("Sahara Mart", "Oasis Grocer", "Qwikstop")),
-        ],
-    }, faults=faults)
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    result = drive(app, state, [{"decision": "approve"}])
-
-    assert result["done"] is True
-    assert result["proposed_plan"]["retailer"] != "Qwikstop"
-
-
-# ---------- critic rejection, escalation and override ----------
-
-
-def test_critic_rejection_escalates_after_three_then_user_overrides(tmp_path):
-    wrong = optimise_choice(budget_aed=4000)  # the real constraint is cut to 2000 below
-    app = make_app({
-        "planner.extract": [dict(EXTRACTION, budget_aed=2000)],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, wrong, wrong, wrong],
-    })
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-
-    result = app.invoke(state, config=config)
-    interrupt = result["__interrupt__"][0].value
-    assert interrupt["type"] == "escalate"
-    assert interrupt["rejections"] == 3
-    assert "budget" in interrupt["reason"]
-
-    reject_entries = [e for e in result["trace"] if e["action"] == "reject"]
-    assert len(reject_entries) == 3
-
-    result = app.invoke(Command(resume={"decision": "override_approve"}), config=config)
-    assert "__interrupt__" in result and result["__interrupt__"][0].value["type"] == "approval"
-    result = app.invoke(Command(resume={"decision": "approve"}), config=config)
-
-    assert result["done"] is True
-    assert os.path.exists(os.path.join(tmp_path, "promo.ics"))
-
-
-# ---------- user edit ----------
-
-
-def test_user_edit_replans_only_the_affected_tasks(tmp_path):
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice(4000), optimise_choice(2000)],
-    })
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-
-    result = app.invoke(state, config=config)
-    assert result["__interrupt__"][0].value["type"] == "approval"
-    v1_evidence_count = len(result["evidence"])
-
-    result = app.invoke(
-        Command(resume={"decision": "edit", "edits": {"budget_aed": 2000}, "affected_tasks": ["t3_optimise"]}),
-        config=config,
-    )
-    assert "__interrupt__" in result
-    result = app.invoke(Command(resume={"decision": "approve"}), config=config)
-
-    assert result["done"] is True
-    assert result["constraints"]["budget_aed"] == 2000
-    assert result["plan_version"] == 2
-    # t1/t2 evidence was kept, not redone, after the edit
-    assert by_id(result["tasks"])["t1_rules"]["status"] == "done"
-    edit_entries = [e for e in result["trace"] if e["action"] == "edit"]
-    # t5_finalize was already "pending" (never reached "done") so it is not
-    # among the tasks whose *status* changes, even though it is reopened.
-    assert edit_entries and edit_entries[0]["diff"]["status_changed"] == ["t3_optimise", "t4_review"]
-    assert len(result["evidence"]) > v1_evidence_count
-
-
-# ---------- infeasible goal ----------
-
-
-def test_infeasible_goal_offers_relaxation_and_recovers(tmp_path):
-    # the smallest relaxation is a number computed by the optimiser over the
-    # real data, not invented here: recompute it so the scripted second
-    # optimiser call uses the same budget the graph will actually relax to.
-    report = run_optimiser(
-        products=[PRODUCT], retailers=["Sahara Mart", "Oasis Grocer"], budget_aed=50, margin_floor_pct=25.0,
-    )
-    relaxed_budget = report["smallest_relaxation"]["new_value"]
-
-    app = make_app({
-        "planner.extract": [dict(EXTRACTION, budget_aed=50)],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice(50), optimise_choice(relaxed_budget)],
-    })
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-
-    result = app.invoke(state, config=config)
-    interrupt = result["__interrupt__"][0].value
-    assert interrupt["type"] == "infeasible"
-    assert interrupt["report"]["binding_constraint"] == "budget_aed"
-    assert interrupt["report"]["smallest_relaxation"]["new_value"] == relaxed_budget
-
-    result = app.invoke(Command(resume={"decision": "accept_relaxation"}), config=config)
-    assert result["__interrupt__"][0].value["type"] == "approval"
-    result = app.invoke(Command(resume={"decision": "approve"}), config=config)
-
-    assert result["done"] is True
-    assert os.path.exists(os.path.join(tmp_path, "promo.ics"))
+
+class Model(ScriptedBackend):
+    """The demo's scripted model, with chosen replies overridden per tag.
+    An override is a list (used up in order) or a function of the context."""
+
+    def __init__(self, goal="portfolio", **overrides):
+        super().__init__(goal)
+        self.overrides = overrides
+        self.prompts = []
+
+    def generate(self, prompt, tag):
+        self.prompts.append((tag, prompt))
+        override = self.overrides.get(tag.replace(".", "_"))
+        if callable(override):
+            reply = override(json.loads(prompt.split("CONTEXT: ", 1)[1]))
+            if reply is not None:
+                return reply
+        elif override:
+            return override.pop(0)
+        return super().generate(prompt, tag)
+
+
+def plan(*kinds, prefix="t"):
+    return {"decision": "add", "reason": "test plan", "tasks": tasks_for(list(kinds), prefix)}
+
+
+class Run:
+    def __init__(self, tmp_path, model=None, fault=None, goal="portfolio", max_calls=25, **fault_args):
+        self.dir = str(tmp_path)
+        self.model = model or Model(goal)
+        self.llm = llm.configure(self.model, max_calls=max_calls)
+        self.app = build_graph(faults=FaultInjector(fault=fault, **fault_args))
+        self.config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+        self.result = self.app.invoke(new_state(GOALS[goal][0], out_dir=self.dir), config=self.config)
+
+    @property
+    def asked(self):
+        return self.result["__interrupt__"][0].value if "__interrupt__" in self.result else None
+
+    def answer(self, value):
+        self.result = self.app.invoke(Command(resume=value), config=self.config)
+
+    def finish(self):
+        while self.asked:
+            self.answer(answer_interrupt(self.asked))
+
+    def trace(self, action):
+        return [e for e in self.result["trace"] if e["action"] == action]
+
+    def wrote_files(self):
+        return os.path.exists(os.path.join(self.dir, "promo.ics"))
+
+
+def kinds(result):
+    return [t["kind"] for t in result["tasks"]]
+
+
+# ---------- the plan is the model's choice ----------
+
+
+def test_three_goals_give_three_task_graphs(tmp_path):
+    graphs = {}
+    for goal in GOALS:
+        run = Run(tmp_path / goal, goal=goal)
+        run.finish()
+        assert run.wrote_files()
+        graphs[goal] = tuple(kinds(run.result))
+        print(goal, graphs[goal], "model calls:", run.llm.calls)
+    assert len(set(graphs.values())) == 3
+
+
+def test_portfolio_holds_several_promos_within_one_budget(tmp_path):
+    run = Run(tmp_path)
+    proposed = run.asked["plan"]
+    assert len(proposed["promos"]) > 1
+    assert proposed["total_spend_aed"] <= 12000
+
+
+def test_expected_results_do_not_call_the_planner_again(tmp_path):
+    run = Run(tmp_path)
+    run.finish()
+    assert [tag for tag, _ in run.model.prompts].count("planner.plan") == 1
+
+
+def test_analyst_can_ask_the_planner_for_more_information(tmp_path):
+    need = {"tool": "need_info", "arguments": {"question": "which weeks matter?"}, "reason": "unclear"}
+
+    def replan(context):
+        if context["trigger"].startswith("analyst needs"):
+            return plan("ask_user", prefix="q")
+
+    run = Run(tmp_path, Model(analyst_choose=[need], planner_plan=replan))
+    assert run.asked["type"] == "question"
+    assert "analyst needs information: which weeks matter?" in run.model.prompts[-1][1]
+
+
+@pytest.mark.parametrize("critic_says, next_kind", [("history is missing", "query"), ("too risky", "compare")])
+def test_critic_message_content_changes_the_next_task(tmp_path, critic_says, next_kind):
+    def replan(context):
+        if context["trigger"].startswith("critic rejected"):
+            kind = "query" if "history" in context["messages"][-1]["text"] else "compare"
+            return plan(kind, "optimise", "review", "finalise", prefix="n")
+
+    model = Model(planner_plan=replan, critic_judge=[{"fits_goal": False, "reason": critic_says}])
+    run = Run(tmp_path, model)
+    assert next(t for t in run.result["tasks"] if t["id"].startswith("n0"))["kind"] == next_kind
+    analyst_prompts = [p for tag, p in model.prompts if tag == "analyst.choose"]
+    assert critic_says in analyst_prompts[-1]
+
+
+def test_critic_never_sees_the_analysts_reasoning(tmp_path):
+    run = Run(tmp_path)
+    judge = next(p for tag, p in run.model.prompts if tag == "critic.judge")
+    assert "search for the best portfolio" not in judge
+
+
+def test_invalid_plan_twice_asks_the_user(tmp_path):
+    cyclic = plan("retrieve", "review")
+    cyclic["tasks"][0]["depends_on"] = ["t1_review"]
+    run = Run(tmp_path, Model(planner_plan=[cyclic, cyclic]))
+    assert run.asked["type"] == "plan_help" and "cycle" in run.asked["error"]
+    run.answer({"decision": "retry"})
+    assert run.asked["type"] == "approval"
+
+
+# ---------- one test per guardrail ----------
+
+
+def test_guardrail_review_before_finalise(tmp_path):
+    run = Run(tmp_path, Model(planner_plan=[plan("optimise", "finalise")]))
+    assert run.asked["type"] == "approval"
+    assert "review" in kinds(run.result) and run.trace("approve")[0]["agent"] == "critic"
+
+
+def test_guardrail_rules_before_review(tmp_path):
+    run = Run(tmp_path, Model(planner_plan=[plan("optimise", "review", "finalise")]))
+    assert kinds(run.result) == ["optimise", "retrieve", "review", "finalise"]
+    assert run.result["rules"]["max_discount_pct"]["value"] == 60.0
+
+
+def test_guardrail_no_files_without_approval(tmp_path):
+    run = Run(tmp_path)
+    assert run.asked["type"] == "approval" and not run.wrote_files()
+    run.answer({"decision": "reject"})
+    assert run.result["done"] and not run.wrote_files()
+
+
+def test_guardrail_call_cap(tmp_path):
+    with pytest.raises(llm.CallCapExceeded):
+        Run(tmp_path, max_calls=2)
+
+
+def test_guardrail_user_cannot_override_a_failed_check(tmp_path):
+    model = Model("check")
+    model.extraction = dict(model.extraction, budget_aed=10)
+    run = Run(tmp_path, model, goal="check")
+    assert run.asked["type"] == "escalate" and not run.asked["can_override"]
+    run.answer({"decision": "override_approve"})
+    assert run.asked["type"] == "escalate" and "refused" in run.asked["error"]
+    run.answer({"decision": "new_constraints", "constraints": {"budget_aed": 8000}})
+    assert run.asked["type"] == "approval"
+
+
+def test_user_can_override_a_goal_fit_rejection(tmp_path):
+    no = {"fits_goal": False, "reason": "not what was asked"}
+    run = Run(tmp_path, Model(critic_judge=lambda context: no))
+    assert run.asked["rejections"] == 3 and run.asked["can_override"]
+    run.finish()
+    assert run.wrote_files()
+
+
+# ---------- faults, edits, infeasibility ----------
+
+
+def test_missing_info_is_asked_and_resumed(tmp_path):
+    model = Model()
+    model.extraction = dict(model.extraction, budget_aed=None)
+    run = Run(tmp_path, model)
+    assert run.asked["missing_fields"] == ["budget_aed"]
+    run.answer({"budget_aed": 12000})
+    assert run.asked["type"] == "approval"
+
+
+def test_cut_budget_replans_visibly(tmp_path):
+    run = Run(tmp_path, fault="cut_budget", new_budget_aed=2000.0)
+    assert run.asked["type"] == "approval"
+    assert run.asked["plan"]["total_spend_aed"] <= 2000
+    assert any("[budget cut" in e["reason"] for e in run.trace("add"))
+
+
+def test_dropping_a_used_retailer_replans_visibly(tmp_path):
+    run = Run(tmp_path, fault="drop_retailer", drop="Qwikstop")
+    assert all(p["retailer"] != "Qwikstop" for p in run.asked["plan"]["promos"])
+    assert any("[retailer dropped" in e["reason"] for e in run.trace("add"))
+
+
+def test_crash_once_retries(tmp_path):
+    run = Run(tmp_path, fault="crash_tool_once", crash_tool="rag")
+    assert run.result["tool_failures"] == {"rag": 1}
+    run.finish()
+    assert run.wrote_files()
+
+
+def test_permanent_rag_failure_uses_the_substitute(tmp_path):
+    run = Run(tmp_path, fault="crash_tool_always", crash_tool="rag")
+    assert run.trace("substitute")
+    assert run.result["rules"]["margin_floor_pct"]["value"] == 25.0
+    run.finish()
+    assert run.wrote_files()
+
+
+@pytest.mark.parametrize("tool, goal", [("optimiser", "portfolio"), ("database", "history")])
+def test_permanent_failure_without_substitute_stops_and_says_so(tmp_path, tool, goal):
+    run = Run(tmp_path, goal=goal, fault="crash_tool_always", crash_tool=tool)
+    assert run.result["done"] and tool in run.result["stop_reason"]
+    assert not run.wrote_files()
+
+
+@pytest.mark.parametrize("doc, value", [("Discount Limits", 60.0), ("Discount Limits (Regional Override Draft)", 80.0)])
+def test_the_chosen_document_becomes_the_applied_rule(tmp_path, doc, value):
+    run = Run(tmp_path, fault="add_conflicting_doc")
+    assert run.asked["type"] == "conflict"
+    run.answer({"chosen_doc": doc})
+    assert run.result["rules"]["max_discount_pct"] == {
+        "value": value, "doc": doc, "section": "2. Maximum discount depth"}
+    assert run.asked["type"] == "approval"
+    assert all(p["discount_depth"] <= value / 100 for p in run.asked["plan"]["promos"])
+
+
+def test_conflict_found_by_the_guardrail_retrieval_is_settled(tmp_path):
+    model = Model(planner_plan=[plan("optimise", "review", "finalise")])
+    run = Run(tmp_path, model, fault="add_conflicting_doc")
+    assert run.asked["type"] == "conflict"
+    run.answer({"chosen_doc": "Discount Limits"})
+    assert run.asked["type"] == "approval"
+
+
+def test_user_edit_replans_and_keeps_finished_work(tmp_path):
+    run = Run(tmp_path)
+    run.answer({"decision": "edit", "edits": {"budget_aed": 5000}})
+    assert run.asked["plan"]["total_spend_aed"] <= 5000
+    assert kinds(run.result).count("retrieve") == 1
+
+
+def test_infeasible_goal_offers_a_relaxation(tmp_path):
+    model = Model()
+    model.extraction = dict(model.extraction, budget_aed=1)
+    run = Run(tmp_path, model)
+    assert run.asked["report"]["binding_constraint"] == "budget_aed"
+    run.answer({"decision": "accept_relaxation"})
+    assert run.asked["type"] == "approval"
 
 
 def test_infeasible_goal_declined_ends_with_no_plan(tmp_path):
-    app = make_app({
-        "planner.extract": [dict(EXTRACTION, budget_aed=50)],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice(50)],
-    })
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    result = drive(app, state, [{"decision": "decline"}])
-
-    assert result["done"] is True
-    assert result["proposed_plan"] is None
-    assert not os.path.exists(os.path.join(tmp_path, "promo.ics"))
-
-
-# ---------- call cap ----------
-
-
-def test_call_cap_stops_the_run_cleanly(tmp_path):
-    app = make_app({
-        "planner.extract": [EXTRACTION],
-        "analyst.choose": [RULES_CHOICE, HISTORY_CHOICE, optimise_choice()],
-    }, max_calls=1)
-    state = new_state(USER_MESSAGE, out_dir=str(tmp_path))
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-
-    with pytest.raises(llm.CallCapExceeded):
-        app.invoke(state, config=config)
-
-    checkpointed = app.get_state(config).values
-    assert checkpointed["goal"]
-    assert by_id(checkpointed["tasks"])["t1_rules"]["status"] == "pending"
+    model = Model()
+    model.extraction = dict(model.extraction, budget_aed=1)
+    run = Run(tmp_path, model)
+    run.answer({"decision": "decline"})
+    assert run.result["done"] and run.result["proposed_plan"] is None and not run.wrote_files()

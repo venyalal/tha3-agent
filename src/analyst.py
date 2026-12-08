@@ -1,87 +1,140 @@
-"""Analyst: for one task, picks a tool and its arguments (an LLM call,
-tag "analyst.choose"), runs it, and records the result as evidence
-with its sources. The tool call itself is never an LLM call -- it is a
-real function in src.tools.*, so its output is a fact, not text the
-model made up.
+"""Analyst: for one task, picks a tool and its arguments (a model call,
+tag "analyst.choose") and runs it. The tool itself is plain code, so
+its output is a fact, not text the model made up.
 
-Fault injection runs here, in exactly three places: right before the
-chosen tool executes (crash_tool_once / crash_tool_always), when the
-RAG index is built (add_conflicting_doc), and when the optimiser's
-candidate retailer list is assembled (drop_retailer). See src.faults.
+The model may ask for tighter limits than the user's (a smaller budget,
+a shallower discount) but never looser ones: bounded_args() clamps them.
+It can also answer "need_info" to send a request to the Planner.
+
+If the rag tool is permanently down, read_documents() reads the same
+document sections directly (see SUBSTITUTES). No other tool has one.
 """
 
+import json
 import re
 
 from src import llm
-from src.rag import NOT_FOUND, build_index
+from src.rag import DEFAULT_KB_FOLDER, NOT_FOUND, build_index, load_sections
 from src.schemas import AnalystChoice
 from src.tools.database import query
 from src.tools.optimiser import optimise
-from src.tools.simulator import simulate_promo, simulate_promo_distribution
+from src.tools.simulator import MAX_DISCOUNT, simulate_promo
 
-_rag_index = None
-_rag_extra_folder = None
+SUBSTITUTES = {"rag": "doc_reader"}
 
-
-def _get_rag_index(extra_folder):
-    global _rag_index, _rag_extra_folder
-    if _rag_index is None or _rag_extra_folder != extra_folder:
-        _rag_index = build_index(extra_folder)
-        _rag_extra_folder = extra_folder
-    return _rag_index
+_indexes = {}
 
 
-def choose_tool(task_description, goal, constraints):
-    """One LLM call: which tool and arguments for this task."""
+def choose_tool(context):
+    """One model call: which tool and arguments for this task."""
     prompt = (
-        f"Goal: {goal}\nConstraints: {constraints}\nTask: {task_description}\n"
-        "Pick one tool (database, rag, simulator or optimiser) and its arguments."
+        "You are the Analyst. Pick one tool for the task: database {sql}, rag {question}, "
+        "simulator {promos: [{product, retailer, discount_depth, weeks, display}], propose}, "
+        "compare {promos: [...]}, optimiser {products, retailers, budget_aed, margin_floor_pct, max_discount}, "
+        "or need_info {question} if the Planner must get more information first. "
+        "Take the messages from the other agents into account.\n"
+        f"Reply with JSON matching {json.dumps(AnalystChoice.model_json_schema())}\n"
+        f"CONTEXT: {json.dumps(context, default=str)}"
     )
     return llm.call(prompt, AnalystChoice, tag="analyst.choose")
 
 
-def run_tool(choice: AnalystChoice, faults):
-    """Run the chosen tool for real and return (result, citations).
-    `faults` is a src.faults.FaultInjector (use FaultInjector() for a
-    no-op run)."""
-    faults.maybe_crash(choice.tool)
+def allowed_retailers(constraints):
+    gone = constraints.get("unavailable_retailers", [])
+    return [r for r in constraints["retailers"] if r not in gone]
 
-    if choice.tool == "database":
-        df = query(choice.arguments["sql"])
-        return df.to_dict(orient="records"), []
 
-    if choice.tool == "rag":
-        index = _get_rag_index(faults.rag_extra_folder())
-        hits = index.search(choice.arguments["question"])
-        if hits == NOT_FOUND:
+def ceiling(rules):
+    """The discount ceiling (fraction) from the retrieved rule, else the
+    simulator's default."""
+    rule = rules.get("max_discount_pct")
+    return rule["value"] / 100 if rule else MAX_DISCOUNT
+
+
+def margin_floor(constraints, rules):
+    """The stricter of the user's floor and the policy floor."""
+    rule = rules.get("margin_floor_pct")
+    return max(constraints["margin_floor_pct"], rule["value"] if rule else 0)
+
+
+def bounded_args(args, constraints, rules):
+    """Optimiser arguments: the model's wishes, never looser than the
+    constraints and retrieved rules."""
+    products = [p for p in args.get("products", []) if p in constraints["products"]]
+    retailers = allowed_retailers(constraints)
+    wanted = [r for r in args.get("retailers", []) if r in retailers]
+    return {
+        "products": products or constraints["products"],
+        "retailers": wanted or retailers,
+        "budget_aed": min(args.get("budget_aed") or constraints["budget_aed"], constraints["budget_aed"]),
+        "margin_floor_pct": max(args.get("margin_floor_pct") or 0, margin_floor(constraints, rules)),
+        "max_discount": min(args.get("max_discount") or ceiling(rules), ceiling(rules)),
+    }
+
+
+def _simulate_all(promos, start_date, rules):
+    results = []
+    for p in promos:
+        result = simulate_promo(
+            p["product"], p["retailer"], p["discount_depth"], p["weeks"], p["display"],
+            max_discount=ceiling(rules),
+        )
+        results.append(dict(result, start_date=p.get("start_date") or start_date))
+    return results
+
+
+def _search(question, extra_folder):
+    if extra_folder not in _indexes:
+        _indexes[extra_folder] = build_index(extra_folder)
+    hits = _indexes[extra_folder].search(question)
+    return [] if hits == NOT_FOUND else hits
+
+
+def _words(text):
+    return set(re.findall(r"[a-z]+", text.lower()))
+
+
+def read_documents(question, extra_folder):
+    """Substitute for rag: read the files and rank sections by shared
+    words, section title first."""
+    sections = load_sections(DEFAULT_KB_FOLDER)
+    if extra_folder:
+        sections += load_sections(extra_folder)
+    q = _words(question)
+    sections.sort(key=lambda s: (len(q & _words(s["section"])), len(q & _words(s["text"]))), reverse=True)
+    return sections[:3]
+
+
+def run_tool(tool, args, constraints, rules, faults):
+    """Run one tool for real and return (result, citations)."""
+    faults.maybe_crash("simulator" if tool == "compare" else tool)
+
+    if tool == "database":
+        return query(args["sql"]).to_dict(orient="records"), []
+
+    if tool in ("rag", "doc_reader"):
+        search = _search if tool == "rag" else read_documents
+        questions = args.get("questions") or [args["question"]]
+        hits = [h for q in questions for h in search(q, faults.rag_extra_folder())]
+        if not hits:
             return NOT_FOUND, []
-        citations = [{"doc": h["doc"], "section": h["section"], "score": h["score"]} for h in hits]
-        return hits, citations
+        return hits, [{"doc": h["doc"], "section": h["section"]} for h in hits]
 
-    if choice.tool == "simulator":
-        args = dict(choice.arguments)
-        if "margin_floor_pct" in args:
-            return simulate_promo_distribution(**args), []
-        return simulate_promo(**args), []
+    if tool in ("simulator", "compare"):
+        return _simulate_all(args["promos"], constraints["start_date"], rules), []
 
-    if choice.tool == "optimiser":
-        args = dict(choice.arguments)
-        args["retailers"] = faults.filter_retailers(args["retailers"])
-        return optimise(**args), []
+    if tool == "optimiser":
+        result = optimise(**bounded_args(args, constraints, rules))
+        for p in result.get("promos", []):
+            p["start_date"] = constraints["start_date"]
+        return result, []
 
-    raise ValueError(f"unknown tool: {choice.tool}")
+    raise ValueError(f"unknown tool: {tool}")
 
 
 def conflicting_sources(hits):
-    """Pure code, no LLM: group retrieved sections by their exact
-    section title (a genuine override document restates the same
-    numbered section, e.g. "2. Maximum discount depth", with a
-    different number) and, within one such group, if two sources state
-    a different numeric value, return that group as a conflict.
-    Comparing within a section title rather than across the whole
-    top-k avoids a false conflict between two merely different rules
-    that happen to both mention a percentage. Used after a "rag" tool
-    call to decide whether to diagnose CONFLICT."""
+    """Pure code: if two retrieved sections with the same title state
+    different percentages, return them."""
     if not isinstance(hits, list):
         return []
     by_section = {}
@@ -95,18 +148,3 @@ def conflicting_sources(hits):
         if len({f["value_pct"] for f in section_hits}) > 1:
             return section_hits
     return []
-
-
-def analyse_task(task_description, goal, constraints, faults):
-    """choose_tool() + run_tool(), packaged into one evidence record.
-    Raises whatever run_tool raises (including fault-injected crashes)
-    so the caller can diagnose it; evidence is only built on success."""
-    choice = choose_tool(task_description, goal, constraints)
-    result, citations = run_tool(choice, faults)
-    evidence = {
-        "source": choice.tool,
-        "summary": choice.reason,
-        "data": result,
-        "citations": citations,
-    }
-    return evidence, choice

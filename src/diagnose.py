@@ -64,6 +64,8 @@ def diagnose(error, context=None):
             "no plan satisfies every constraint: " + context["infeasible_report"].get("binding_constraint", "unknown"),
             context["infeasible_report"],
         )
+    if context.get("bad_arguments"):
+        return Diagnosis(PLAN_FAULT, f"bad tool call: {error}", {})
     if context.get("cyclic"):
         return Diagnosis(PLAN_FAULT, "the proposed task graph contains a cycle", {})
 

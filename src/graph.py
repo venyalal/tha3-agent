@@ -1,29 +1,27 @@
-"""The LangGraph loop that runs Planner, Analyst and Critic to a plan,
-pausing at every point a human needs to be in the loop.
+"""The LangGraph loop that runs Planner, Analyst and Critic.
 
-Node map (see build_graph()'s wiring for the exact edges):
-  extract        one LLM call: user message -> goal + constraints
-  ask_missing    interrupt(): ask for budget/products/start_date
-  build_graph    plain code: build the initial task graph (src.planner)
-  analyst_step   run the next Analyst task; on failure, diagnose and
-                 either retry it, fall back, or hand off to the Planner
-  planner_step   handle a "conflict_" or "relax_" task (interrupt)
-  critic_step    plain code: independent review of the proposed plan
-  escalate       interrupt(): shown after 3 critic rejections
-  human_approval interrupt(): approve / edit / reject the final plan;
-                 approve is the only path that writes .ics/.docx
+route() picks the next node from the state, never from a task id:
+  state["pending"]  a question for the human   -> human
+  state["trigger"]  something unexpected       -> plan (Planner)
+  otherwise         the next ready task, by its owner and kind:
+      retrieve/query/simulate/optimise/compare -> analyst
+      review -> critic     ask_user -> ask     finalise -> finalise
 
-Every node that pauses calls interrupt() as the very first thing it
-does, with no LLM call or other side effect before it in the same
-node -- so replaying that node on resume (how LangGraph's interrupt
-works) never double-runs a side effect or double-consumes a scripted
-mock reply.
+Guardrails in code, which no model reply can skip:
+  - rules must be retrieved before a review (missing -> code adds a
+    retrieve task);
+  - finalise needs a review that approved exactly this plan (missing ->
+    code adds a review task), and the code checks are run again;
+  - files are written only in the human node, on "approve";
+  - the model call cap lives in src.llm.
 
-A single `route()` function decides what runs next, by looking at
-which task in state["tasks"] is next up (see next_actionable_task).
+Only the human node calls interrupt(), and it does so before any side
+effect, so LangGraph replaying it on resume is safe.
 """
 
+import json
 import os
+import re
 from datetime import date
 
 from langgraph.checkpoint.memory import MemorySaver
@@ -32,476 +30,508 @@ from langgraph.types import interrupt
 
 from src import analyst, critic, diagnose, llm, planner
 from src.faults import FaultInjector
+from src.rag import NOT_FOUND
 from src.state import AgentState, diff_tasks, trace_entry
-from src.tools.database import query
+from src.tools.database import QueryNotAllowed, query
 from src.tools.documents import write_docx, write_ics
+from src.tools.simulator import InvalidSimulatorInput
 
 MARGIN_FLOOR_DEFAULT = 25.0
+# section title (without its number) -> rule it states
+RULE_SECTIONS = {"Maximum discount depth": "max_discount_pct", "Floor definition": "margin_floor_pct"}
+RULE_QUESTIONS = ["What is the maximum discount depth allowed?", "What is the gross margin floor?"]
+BAD_CALL = (InvalidSimulatorInput, QueryNotAllowed, KeyError, TypeError, ValueError)
 
 
 def next_actionable_task(tasks):
     by_id = {t["id"]: t for t in tasks}
     for t in tasks:
-        if t["status"] != "pending":
-            continue
-        if all(by_id[d]["status"] in ("done", "dropped") for d in t["depends_on"]):
+        if t["status"] == "pending" and all(by_id[d]["status"] in ("done", "dropped") for d in t["depends_on"]):
             return t
     return None
 
 
 def route(state):
-    if state.get("done"):
+    if state["done"]:
         return "end"
+    if state["pending"]:
+        return "human"
+    if state["trigger"]:
+        return "plan"
     task = next_actionable_task(state["tasks"])
     if task is None:
-        return "end"
-    if task["id"] == "t5_finalize":
-        return "human_approval"
-    if task["id"].startswith("escalate_"):
-        return "escalate"
-    if task["owner"] == "critic":
-        return "critic_step"
-    if task["owner"] == "analyst":
-        return "analyst_step"
-    return "planner_step"
+        return "stuck"
+    return task["owner"] if task["owner"] != "planner" else task["kind"]
 
 
-_ROUTE_MAP = {
-    "analyst_step": "analyst_step",
-    "planner_step": "planner_step",
-    "critic_step": "critic_step",
-    "escalate": "escalate",
-    "human_approval": "human_approval",
-    "end": END,
-}
+def _mark(tasks, task_id, status):
+    return [dict(t, status=status) if t["id"] == task_id else dict(t) for t in tasks]
 
 
-# ---------- extract / ask_missing / build_graph ----------
+def _entry(state, agent, action, **kw):
+    return trace_entry(agent, action, state["plan_version"], **kw)
+
+
+def _log(state, *entries):
+    return state["trace"] + list(entries)
+
+
+def _message(state, sender, recipient, text):
+    return state["messages"] + [{"sender": sender, "recipient": recipient, "text": text}]
+
+
+def _stop(state, reason, trace=None):
+    """End the run and tell the user why."""
+    trace = trace if trace is not None else state["trace"]
+    entry = _entry(state, "planner", "stop", reason=reason)
+    return {"done": True, "stop_reason": reason, "pending": None, "trigger": "", "trace": trace + [entry]}
+
+
+def _plan_key(plan):
+    return json.dumps(plan, sort_keys=True, default=str)
+
+
+def _make_plan(promos):
+    return {
+        "promos": promos,
+        "total_spend_aed": round(sum(p["promo_spend_aed"] for p in promos), 2),
+        "total_incremental_profit_aed": round(sum(p["incremental_profit_aed"] for p in promos), 2),
+    }
+
+
+def _context(state, recipient):
+    """What an agent is told: goal, constraints, rules, evidence and the
+    recent messages addressed to it."""
+    return {
+        "goal": state["goal"],
+        "constraints": state["constraints"],
+        "rules": state["rules"],
+        "evidence": [{"tool": e["source"], "result": str(e["data"])[:300]} for e in state["evidence"][-6:]],
+        "messages": [m for m in state["messages"] if m["recipient"] == recipient][-4:],
+        "proposed_plan": state["proposed_plan"],
+    }
+
+
+# ---------- reading the request ----------
 
 
 def extract_node(state):
-    extraction = planner.extract(state["user_message"])
+    e = planner.extract(state["user_message"])
     constraints = {
-        "products": extraction.products,
-        "retailers": extraction.retailers,
-        "budget_aed": extraction.budget_aed,
-        "margin_floor_pct": extraction.margin_floor_pct,
-        "start_date": extraction.start_date,
+        "products": e.products, "retailers": e.retailers, "budget_aed": e.budget_aed,
+        "margin_floor_pct": e.margin_floor_pct or MARGIN_FLOOR_DEFAULT, "start_date": e.start_date,
     }
-    entry = trace_entry("planner", "extract", 0, reason="parsed goal and constraints from the user message")
-    return {"goal": extraction.goal, "constraints": constraints, "trace": state["trace"] + [entry]}
-
-
-def route_after_extract(state):
-    return "ask_missing" if planner.missing_from_constraints(state["constraints"]) else "build_graph"
-
-
-def ask_missing_node(state):
-    missing = planner.missing_from_constraints(state["constraints"])
-    answers = interrupt({"type": "missing_info", "missing_fields": missing})
-    constraints = dict(state["constraints"])
-    constraints.update(answers)
-    entry = trace_entry("planner", "ask_user", 0, reason=f"asked for {missing}", result_summary=str(answers))
-    return {"constraints": constraints, "trace": state["trace"] + [entry]}
-
-
-def build_graph_node(state):
-    constraints = dict(state["constraints"])
-    if not constraints.get("retailers"):
+    if not constraints["retailers"]:
         constraints["retailers"] = query("SELECT name FROM retailers")["name"].tolist()
-    if not constraints.get("margin_floor_pct"):
-        constraints["margin_floor_pct"] = MARGIN_FLOOR_DEFAULT
-    tasks = planner.build_task_graph(constraints)
-    entry = trace_entry("planner", "build_task_graph", 1, diff=diff_tasks([], tasks))
-    return {"constraints": constraints, "tasks": tasks, "plan_version": 1, "trace": state["trace"] + [entry]}
+    update = {"goal": e.goal, "constraints": constraints, "trigger": "start"}
+    missing = planner.missing_from_constraints(constraints)
+    if missing:
+        update["pending"] = {"type": "missing_info", "missing_fields": missing}
+    update["trace"] = _log(state, _entry(state, "planner", "extract", reason="parsed goal and constraints"))
+    return update
+
+
+# ---------- planner ----------
+
+
+def plan_node(state):
+    context = dict(
+        _context(state, "planner"), trigger=state["trigger"],
+        tasks=[{k: t.get(k) for k in ("id", "kind", "status", "depends_on")} for t in state["tasks"]],
+    )
+    try:
+        reply, tasks = planner.decide(context, state["tasks"])
+    except planner.InvalidPlan as exc:
+        entry = _entry(state, "planner", "invalid_plan", reason=f"{diagnose.PLAN_FAULT}: {exc}")
+        return {"pending": {"type": "plan_help", "error": str(exc)}, "trace": _log(state, entry)}
+
+    if reply.decision == "stop":
+        return _stop(state, reply.reason)
+    version = state["plan_version"] + (1 if tasks != state["tasks"] else 0)
+    entry = trace_entry(
+        "planner", reply.decision, version, reason=f"[{state['trigger']}] {reply.reason}",
+        diff=diff_tasks(state["tasks"], tasks),
+    )
+    return {"tasks": tasks, "plan_version": version, "trigger": "", "trace": _log(state, entry)}
+
+
+def stuck_node(state):
+    """No task can run. Ask the Planner once; if it changes nothing, stop."""
+    last = [e for e in state["trace"] if e["agent"] == "planner"][-1]
+    if (last["reason"] or "").startswith("[no runnable task]"):
+        return _stop(state, "no task can run and the Planner did not change the list")
+    return {"trigger": "no runnable task"}
 
 
 # ---------- analyst ----------
 
 
-def _apply_diagnosis(state, task, diagnosis, failed_tool=None):
-    """TOOL_FAULT's first failure resets the *same* task to pending and
-    lets the Analyst choose again (the mock or model may pick a
-    different tool the second time -- that is the "retry"). A second
-    failure of the same tool is the "fallback": the task is marked
-    "dropped" instead of retried again, so next_actionable_task treats
-    its dependents as unblocked and the run proceeds without that
-    evidence, rather than retrying forever. Every other category adds
-    a new task via planner.revise()."""
-    old_tasks = state["tasks"]
-    tool_failures = dict(state["tool_failures"])
-    tasks = [dict(t) for t in old_tasks]
-
-    if diagnosis.category == diagnose.TOOL_FAULT:
-        tool_failures[failed_tool] = tool_failures.get(failed_tool, 0) + 1
-        new_status = "pending" if diagnosis.detail.get("action") == "retry" else "dropped"
-        for t in tasks:
-            if t["id"] == task["id"]:
-                t["status"] = new_status
-    else:
-        for t in tasks:
-            if t["id"] == task["id"]:
-                t["status"] = "failed"
-        tasks = planner.revise(tasks, diagnosis)
-
-    plan_version = state["plan_version"] + 1
-    entry = trace_entry(
-        "planner", "revise", plan_version, reason=diagnosis.reason, diff=diff_tasks(old_tasks, tasks),
-    )
-    return {
-        "tasks": tasks,
-        "tool_failures": tool_failures,
-        "plan_version": plan_version,
-        "trace": state["trace"] + [entry],
-    }
+def _analyst_choice(state, task):
+    """A task added by a code guardrail carries its own choice (no model call)."""
+    if task.get("code_choice"):
+        return task["code_choice"]["tool"], task["code_choice"]["arguments"], "required by a guardrail"
+    context = dict(_context(state, "analyst"), task={k: task[k] for k in ("kind", "description", "why")})
+    choice = analyst.choose_tool(context)
+    return choice.tool, choice.arguments, choice.reason
 
 
-def analyst_step(state, faults):
+def _run_with_recovery(state, tool, args, faults):
+    """Run a tool; retry once, then try its substitute. Returns
+    (result, citations, tool actually used, trace, failure counts).
+    result is None if there is no way to get the information."""
+    trace, failures = list(state["trace"]), dict(state["tool_failures"])
+    while True:
+        try:
+            result, citations = analyst.run_tool(tool, args, state["constraints"], state["rules"], faults)
+            return result, citations, tool, trace, failures
+        except BAD_CALL:
+            raise
+        except Exception as exc:
+            d = diagnose.diagnose(exc, {"tool": tool, "tool_failures": failures})
+            failures[tool] = failures.get(tool, 0) + 1
+            trace.append(_entry(state, "analyst", "diagnose", tool=tool, reason=f"{d.category}: {d.reason}"))
+            if d.detail.get("action") == "retry":
+                continue
+            if tool not in analyst.SUBSTITUTES:
+                return None, [], tool, trace, failures
+            tool = analyst.SUBSTITUTES[tool]
+            trace.append(_entry(state, "analyst", "substitute", tool=tool, reason=f"using {tool} instead"))
+
+
+def _title(section):
+    return section.split(". ", 1)[-1]
+
+
+def _read_rules(state, hits):
+    """Record the rules stated in retrieved sections. Returns (rules,
+    conflicting sources the user has not settled yet)."""
+    usable = [
+        h for h in hits
+        if _title(h["section"]) in RULE_SECTIONS
+        and state["settled"].get(_title(h["section"])) in (None, h["doc"])
+    ]
+    conflict = analyst.conflicting_sources(usable)
+    disputed = {c["section"] for c in conflict}
+    rules = dict(state["rules"])
+    for h in [h for h in usable if h["section"] not in disputed]:
+        percent = float(re.search(r"(\d+(?:\.\d+)?)\s*%", h["text"]).group(1))
+        rules[RULE_SECTIONS[_title(h["section"])]] = {"value": percent, "doc": h["doc"], "section": h["section"]}
+    return rules, conflict
+
+
+def analyst_node(state, faults):
     task = next_actionable_task(state["tasks"])
-
+    failed = _mark(state["tasks"], task["id"], "failed")
     try:
-        choice = analyst.choose_tool(task["description"], state["goal"], state["constraints"])
-    except llm.CallCapExceeded:
-        raise
-    except Exception as exc:
-        d = diagnose.diagnose(exc, {"tool": "llm", "tool_failures": state["tool_failures"]})
-        return _apply_diagnosis(state, task, d, failed_tool="llm")
-
-    try:
-        result, citations = analyst.run_tool(choice, faults)
-    except Exception as exc:
-        d = diagnose.diagnose(exc, {"tool": choice.tool, "tool_failures": state["tool_failures"]})
-        return _apply_diagnosis(state, task, d, failed_tool=choice.tool)
-
-    if choice.tool == "rag" and result != "not found":
-        conflicts = analyst.conflicting_sources(result)
-        if conflicts:
-            d = diagnose.diagnose(
-                RuntimeError("conflicting sources"),
-                {"conflicting_sources": conflicts, "origin_task_id": task["id"]},
-            )
-            return _apply_diagnosis(state, task, d)
-
-    if choice.tool == "optimiser" and not result["feasible"]:
-        d = diagnose.diagnose(RuntimeError("no feasible plan"), {"infeasible_report": result})
-        return _apply_diagnosis(state, task, d)
-
-    tasks = [dict(t) for t in state["tasks"]]
-    for t in tasks:
-        if t["id"] == task["id"]:
-            t["status"] = "done"
-    evidence = state["evidence"] + [{
-        "source": choice.tool, "summary": choice.reason, "data": result, "citations": citations,
-    }]
-
-    proposed_plan = state["proposed_plan"]
-    if choice.tool == "optimiser" and result["feasible"]:
-        best = result["best"]
-        proposed_plan = {
-            "product": best["product"], "retailer": best["retailer"],
-            "discount_depth": best["discount_depth"], "weeks": best["weeks"],
-            "display": best["display"], "result": best,
-        }
-
-    entry = trace_entry(
-        "analyst", "run_tool", state["plan_version"], tool=choice.tool, arguments=choice.arguments,
-        result_summary=choice.reason,
-    )
-    return {
-        "tasks": tasks, "evidence": evidence, "proposed_plan": proposed_plan,
-        "trace": state["trace"] + [entry],
-    }
-
-
-# ---------- planner_step: conflict_ / relax_ tasks ----------
-
-
-def planner_step(state):
-    task = next_actionable_task(state["tasks"])
-    if task["id"].startswith("conflict_"):
-        return _handle_conflict(state, task)
-    if task["id"].startswith("relax_"):
-        return _handle_relax(state, task)
-    if task["id"].startswith("ask_"):
-        return _handle_ask(state, task)
-    if task["id"].startswith("replan_"):
-        return _handle_replan(state, task)
-    raise ValueError(f"planner_step cannot handle task {task['id']!r}")
-
-
-def _handle_ask(state, task):
-    missing = task.get("payload", {}).get("missing_fields", [])
-    answers = interrupt({"type": "missing_info", "missing_fields": missing, "task_id": task["id"]})
-    constraints = dict(state["constraints"])
-    constraints.update(answers)
-    tasks = _mark(state["tasks"], task["id"], "done")
-    entry = trace_entry("user", "answer_missing", state["plan_version"], reason=f"user supplied {list(answers)} mid-run")
-    return {"constraints": constraints, "tasks": tasks, "trace": state["trace"] + [entry]}
-
-
-def _handle_replan(state, task):
-    """PLAN_FAULT: rebuild the task skeleton from the goal and current
-    constraints, keeping every task already done or dropped and adding
-    only the ids that skeleton introduces that are not already present."""
-    old_tasks = _mark(state["tasks"], task["id"], "done")
-    existing_ids = {t["id"] for t in old_tasks}
-    fresh = planner.build_task_graph(state["constraints"])
-    new_tasks = old_tasks + [t for t in fresh if t["id"] not in existing_ids]
-    plan_version = state["plan_version"] + 1
-    entry = trace_entry(
-        "planner", "rebuild_task_graph", plan_version,
-        reason=task.get("payload", {}).get("reason", "rebuilding after an unclassified error"),
-        diff=diff_tasks(old_tasks, new_tasks),
-    )
-    return {"tasks": new_tasks, "plan_version": plan_version, "trace": state["trace"] + [entry]}
-
-
-def _handle_conflict(state, task):
-    payload = task.get("payload", {})
-    sources = payload.get("sources", [])
-    decision = interrupt({"type": "conflict", "sources": sources, "task_id": task["id"]})
-    tasks = _mark(state["tasks"], task["id"], "done")
-    origin = payload.get("origin_task_id")
-    if origin:
-        # the original evidence-gathering task failed on the conflict;
-        # the user's resolution stands in for it, so its dependents
-        # (e.g. t3_optimise) are unblocked without redoing that lookup.
-        tasks = _mark(tasks, origin, "dropped")
-    entry = trace_entry("user", "resolve_conflict", state["plan_version"], reason=f"user resolved conflict: {decision}")
-    return {
-        "tasks": tasks, "trace": state["trace"] + [entry],
-        "approvals": state["approvals"] + [{"conflict_resolution": decision}],
-    }
-
-
-def _handle_relax(state, task):
-    report = task.get("payload", {})
-    decision = interrupt({"type": "infeasible", "report": report, "task_id": task["id"]})
-    tasks = _mark(state["tasks"], task["id"], "done")
-
-    if decision.get("decision") == "accept_relaxation":
-        constraints = dict(state["constraints"])
-        relax = report.get("smallest_relaxation") or {}
-        if relax:
-            constraints[relax["field"]] = relax["new_value"]
-        new_tasks = planner.apply_edit(tasks, ["t3_optimise"])
-        plan_version = state["plan_version"] + 1
-        entry = trace_entry(
-            "user", "accept_relaxation", plan_version, reason=f"accepted relaxation: {relax}",
-            diff=diff_tasks(tasks, new_tasks),
-        )
+        tool, args, reason = _analyst_choice(state, task)
+        if tool == "need_info":
+            text = args.get("question") or reason
+            return {
+                "tasks": failed, "messages": _message(state, "analyst", "planner", text),
+                "trigger": f"analyst needs information: {text}",
+                "trace": _log(state, _entry(state, "analyst", "need_info", reason=text)),
+            }
+        result, citations, used, trace, failures = _run_with_recovery(state, tool, args, faults)
+    except (llm.LLMError,) + BAD_CALL as exc:
+        d = diagnose.diagnose(exc, {"bad_arguments": True})
         return {
-            "constraints": constraints, "tasks": new_tasks, "plan_version": plan_version,
-            "trace": state["trace"] + [entry],
+            "tasks": failed, "trigger": d.reason[:300],
+            "trace": _log(state, _entry(state, "analyst", "diagnose", reason=f"{d.category}: {d.reason[:300]}")),
         }
 
-    entry = trace_entry("user", "decline_relaxation", state["plan_version"], reason="user declined the offered relaxation; no feasible plan")
-    return {"tasks": tasks, "done": True, "trace": state["trace"] + [entry]}
+    if result is None:
+        stopped = _stop(state, f"the {used} tool is down and nothing else gives the same information", trace)
+        return dict(stopped, tasks=failed, tool_failures=failures)
+
+    trace.append(_entry(state, "analyst", "run_tool", tool=used, arguments=args, result_summary=reason))
+    update = {
+        "tasks": _mark(state["tasks"], task["id"], "done"), "tool_failures": failures, "trace": trace,
+        "evidence": state["evidence"] + [{"source": used, "summary": reason, "data": result, "citations": citations}],
+    }
+    if used == "doc_reader":
+        update["trigger"] = "tool fallback: rag is down, the documents were read directly"
+
+    if used in ("rag", "doc_reader"):
+        if result == NOT_FOUND:
+            update["trigger"] = f"unexpected result: nothing found for {args}"
+            return update
+        update["rules"], conflict = _read_rules(state, result)
+        if conflict:
+            d = diagnose.diagnose(RuntimeError(), {"conflicting_sources": conflict})
+            update["pending"] = {"type": "conflict", "sources": conflict}
+            trace.append(_entry(state, "analyst", "diagnose", reason=f"{d.category}: {d.reason}"))
+    elif used == "database" and not result:
+        update["trigger"] = "unexpected result: the query returned no rows"
+    elif used == "optimiser":
+        if not result["feasible"]:
+            d = diagnose.diagnose(RuntimeError(), {"infeasible_report": result})
+            update["tasks"] = failed
+            update["pending"] = {"type": "infeasible", "report": result}
+            trace.append(_entry(state, "analyst", "diagnose", reason=f"{d.category}: {d.reason}"))
+        else:
+            update["proposed_plan"] = _make_plan(result["promos"])
+            update["review_ok"] = ""
+    elif used == "simulator" and args.get("propose"):
+        update["proposed_plan"] = _make_plan(result)
+        update["review_ok"] = ""
+    return update
 
 
-def _mark(tasks, task_id, status):
-    new_tasks = [dict(t) for t in tasks]
-    for t in new_tasks:
-        if t["id"] == task_id:
-            t["status"] = status
-    return new_tasks
+# ---------- guardrails ----------
+
+
+def _guard_task(state, kind, **extra):
+    number = sum(1 for t in state["tasks"] if t["id"].startswith("guard_")) + 1
+    return dict(
+        id=f"guard_{kind}_{number}", kind=kind, owner=planner.OWNERS[kind], depends_on=[],
+        status="pending", description=f"{kind} required by a guardrail", why="guardrail", **extra,
+    )
+
+
+def _add_task_before(state, task, new_task, reason):
+    tasks = [dict(t) for t in state["tasks"]]
+    position = [t["id"] for t in tasks].index(task["id"])
+    tasks[position]["depends_on"] = tasks[position]["depends_on"] + [new_task["id"]]
+    tasks.insert(position, new_task)
+    version = state["plan_version"] + 1
+    entry = trace_entry("guardrail", "add", version, reason=reason, diff=diff_tasks(state["tasks"], tasks))
+    return {"tasks": tasks, "plan_version": version, "trace": _log(state, entry)}
 
 
 # ---------- critic ----------
 
 
-def critic_step(state):
-    plan = state["proposed_plan"]
-    verdict = critic.review(plan, state["constraints"]["budget_aed"])
+def critic_node(state):
+    task = next_actionable_task(state["tasks"])
+    if set(RULE_SECTIONS.values()) - set(state["rules"]):
+        if any(t.get("code_choice") and t["status"] == "done" for t in state["tasks"]):
+            return _stop(state, "the policy rules could not be retrieved, so the plan cannot be reviewed")
+        choice = {"tool": "rag", "arguments": {"questions": RULE_QUESTIONS}}
+        return _add_task_before(state, task, _guard_task(state, "retrieve", code_choice=choice),
+                                "rules must be retrieved before a review")
 
-    if verdict["approved"]:
-        tasks = _mark(state["tasks"], "t4_review", "done")
-        entry = trace_entry("critic", "approve", state["plan_version"], reason=verdict["reason"])
-        return {
-            "tasks": tasks, "trace": state["trace"] + [entry],
-            "approvals": state["approvals"] + [{"critic": "approve"}],
-        }
-
-    rejections = state["rejections"] + 1
-    messages = state["messages"] + [{"sender": "critic", "recipient": "analyst", "text": verdict["reason"]}]
-    reject_entry = trace_entry("critic", "reject", state["plan_version"], reason=verdict["reason"])
-
-    if rejections >= critic.MAX_REJECTIONS:
-        tasks = _mark(state["tasks"], "t4_review", "failed")
-        escalate_task = {
-            "id": "escalate_1", "description": "escalate repeated critic rejections",
-            "owner": "planner", "depends_on": [], "status": "pending", "payload": {"reason": verdict["reason"]},
-        }
-        new_tasks = tasks + [escalate_task]
-        plan_version = state["plan_version"] + 1
-        plan_entry = trace_entry(
-            "planner", "escalate", plan_version, reason=f"{rejections} critic rejections; escalating",
-            diff=diff_tasks(state["tasks"], new_tasks),
-        )
-        return {
-            "tasks": new_tasks, "rejections": rejections, "messages": messages, "plan_version": plan_version,
-            "trace": state["trace"] + [reject_entry, plan_entry],
-        }
-
-    tasks = [dict(t) for t in state["tasks"]]
-    for t in tasks:
-        if t["id"] in ("t3_optimise", "t4_review"):
-            t["status"] = "pending"
-    plan_version = state["plan_version"] + 1
-    plan_entry = trace_entry(
-        "planner", "revise", plan_version, reason="critic rejected; redoing the optimise step",
-        diff=diff_tasks(state["tasks"], tasks),
+    verdict = critic.review(
+        state["proposed_plan"], state["constraints"], state["rules"], state["goal"], state["user_message"],
     )
+    if verdict["approved"]:
+        return {
+            "tasks": _mark(state["tasks"], task["id"], "done"), "review_ok": _plan_key(state["proposed_plan"]),
+            "trace": _log(state, _entry(state, "critic", "approve", reason=verdict["reason"])),
+        }
+
+    reason = verdict["reason"]
+    messages = _message(state, "critic", "planner", reason)
+    messages.append({"sender": "critic", "recipient": "analyst", "text": reason})
+    update = {
+        "tasks": _mark(state["tasks"], task["id"], "failed"), "rejections": state["rejections"] + 1,
+        "messages": messages, "review_ok": "",
+        "trace": _log(state, _entry(state, "critic", "reject", reason=reason)),
+    }
+    if update["rejections"] >= critic.MAX_REJECTIONS:
+        update["pending"] = {
+            "type": "escalate", "plan": state["proposed_plan"], "rejections": update["rejections"],
+            "reason": reason, "can_override": not verdict["code_failed"], "task_id": task["id"],
+        }
+    else:
+        update["trigger"] = f"critic rejected: {reason}"
+    return update
+
+
+# ---------- ask_user and finalise ----------
+
+
+def ask_node(state):
+    task = next_actionable_task(state["tasks"])
+    return {"pending": {"type": "question", "question": task["description"], "task_id": task["id"]}}
+
+
+def _mid_run_events(state, faults):
+    """Fault events that arrive after a plan exists: a budget cut or a
+    retailer dropping out. Returns (constraints, trigger, trace)."""
+    constraints, trigger, trace = dict(state["constraints"]), "", list(state["trace"])
+    plan = state["proposed_plan"]
+
+    budget = faults.cut_budget(constraints["budget_aed"])
+    if budget != constraints["budget_aed"]:
+        text = f"budget cut from {constraints['budget_aed']} to {budget} AED"
+        constraints["budget_aed"] = budget
+        trace.append(_entry(state, "faults", "cut_budget", reason=text))
+        if plan["total_spend_aed"] > budget:
+            trigger = f"budget cut: {text}; the plan spends {plan['total_spend_aed']}"
+
+    gone = faults.dropped_retailer()
+    if gone:
+        constraints["unavailable_retailers"] = constraints.get("unavailable_retailers", []) + [gone]
+        trace.append(_entry(state, "faults", "drop_retailer", reason=f"{gone} is no longer available"))
+        if any(p["retailer"] == gone for p in plan["promos"]):
+            trigger = f"retailer dropped: {gone} is in the plan and is no longer available"
+    return constraints, trigger, trace
+
+
+def finalise_node(state, faults):
+    task = next_actionable_task(state["tasks"])
+    plan = state["proposed_plan"]
+    if not plan:
+        return {"tasks": _mark(state["tasks"], task["id"], "failed"), "trigger": "guardrail: there is no proposed plan"}
+    constraints, trigger, trace = _mid_run_events(state, faults)
+    if trigger:
+        return {"constraints": constraints, "trigger": trigger, "review_ok": "", "proposed_plan": None, "trace": trace}
+    if state["review_ok"] != _plan_key(plan) or critic.code_check(plan, constraints, state["rules"]):
+        update = _add_task_before(state, task, _guard_task(state, "review"),
+                                  "an approved review is required before finalise")
+        return dict(update, constraints=constraints, trace=trace + update["trace"][-1:])
+    return {"constraints": constraints, "trace": trace, "pending": {"type": "approval", "plan": plan, "task_id": task["id"]}}
+
+
+# ---------- human ----------
+
+
+def _write_files(state):
+    promos = [dict(p, start_date=date.fromisoformat(p["start_date"])) for p in state["proposed_plan"]["promos"]]
+    os.makedirs(state["out_dir"], exist_ok=True)
+    ics = write_ics({"promos": promos}, os.path.join(state["out_dir"], "promo.ics"), approved=True)
+    docx = write_docx({"promos": promos}, os.path.join(state["out_dir"], "promo.docx"), approved=True)
+    return f"wrote {ics}, {docx}"
+
+
+def _answer_missing_info(state, pending, answer):
+    constraints = dict(state["constraints"], **answer)
+    missing = planner.missing_from_constraints(constraints)
+    entry = _entry(state, "user", "answer_missing", reason=f"{diagnose.MISSING_INFO}: supplied {list(answer)}")
     return {
-        "tasks": tasks, "rejections": rejections, "messages": messages, "proposed_plan": None,
-        "plan_version": plan_version, "trace": state["trace"] + [reject_entry, plan_entry],
+        "constraints": constraints,
+        "pending": {"type": "missing_info", "missing_fields": missing} if missing else None,
+        "trace": _log(state, entry),
     }
 
 
-def escalate_node(state):
-    task = next_actionable_task(state["tasks"])
-    decision = interrupt({
-        "type": "escalate", "plan": state["proposed_plan"], "rejections": state["rejections"],
-        "reason": task["payload"]["reason"],
-    })
-    tasks = _mark(state["tasks"], task["id"], "done")
-    kind = decision.get("decision")
+def _answer_plan_help(state, pending, answer):
+    if answer.get("decision") != "retry":
+        return _stop(state, f"the Planner could not produce a valid plan: {pending['error']}")
+    return {"pending": None, "messages": _message(state, "user", "planner", answer.get("note", "try again"))}
 
+
+def _answer_question(state, pending, answer):
+    constraints = dict(state["constraints"], **answer.get("constraints", {}))
+    text = answer.get("answer", "")
+    return {
+        "pending": None, "constraints": constraints, "review_ok": "",
+        "tasks": _mark(state["tasks"], pending["task_id"], "done"),
+        "messages": _message(state, "user", "planner", text), "trigger": f"user answered: {text}",
+        "trace": _log(state, _entry(state, "user", "answer", reason=text)),
+    }
+
+
+def _answer_conflict(state, pending, answer):
+    chosen = [s for s in pending["sources"] if s["doc"] == answer.get("chosen_doc")]
+    if not chosen:
+        return {"pending": dict(pending, error="chosen_doc must be one of the listed documents")}
+    source = chosen[0]
+    title = _title(source["section"])
+    rules = dict(state["rules"])
+    rules[RULE_SECTIONS[title]] = {"value": source["value_pct"], "doc": source["doc"], "section": source["section"]}
+    text = f"{source['doc']} applies: {title} is {source['value_pct']:g}%"
+    return {
+        "pending": None, "rules": rules, "settled": dict(state["settled"], **{title: source["doc"]}),
+        "review_ok": "", "trigger": f"conflict settled: {text}",
+        "trace": _log(state, _entry(state, "user", "resolve_conflict", reason=text)),
+    }
+
+
+def _answer_infeasible(state, pending, answer):
+    relax = pending["report"].get("smallest_relaxation")
+    if answer.get("decision") != "accept_relaxation" or not relax:
+        return _stop(state, f"no feasible plan: {pending['report']['reason']}")
+    constraints = dict(state["constraints"], **{relax["field"]: relax["new_value"]})
+    text = f"{relax['field']} is now {relax['new_value']}"
+    return {
+        "pending": None, "constraints": constraints, "review_ok": "", "trigger": f"relaxation accepted: {text}",
+        "trace": _log(state, _entry(state, "user", "accept_relaxation", reason=text)),
+    }
+
+
+def _answer_escalate(state, pending, answer):
+    """The user may override a goal-fit rejection, never a failed code
+    check: for that they can only change a constraint or abandon."""
+    kind = answer.get("decision")
     if kind == "abandon":
-        entry = trace_entry("user", "abandon", state["plan_version"], reason="user abandoned after repeated critic rejections")
-        return {"tasks": tasks, "done": True, "trace": state["trace"] + [entry]}
-
-    if kind == "override_approve":
-        tasks = _mark(tasks, "t4_review", "done")
-        entry = trace_entry("user", "override_approve", state["plan_version"], reason="user overrode the critic's rejection")
-        return {"tasks": tasks, "trace": state["trace"] + [entry]}
-
+        return _stop(state, "the user abandoned after repeated rejections")
+    if kind == "override_approve" and pending["can_override"]:
+        return {
+            "pending": None, "tasks": _mark(state["tasks"], pending["task_id"], "done"),
+            "review_ok": _plan_key(state["proposed_plan"]),
+            "trace": _log(state, _entry(state, "user", "override_approve", reason="overrode the goal-fit rejection")),
+        }
     if kind == "new_constraints":
-        constraints = dict(state["constraints"])
-        constraints.update(decision.get("constraints", {}))
-        new_tasks = planner.apply_edit(tasks, ["t3_optimise"])
-        plan_version = state["plan_version"] + 1
-        entry = trace_entry(
-            "user", "new_constraints", plan_version, reason="user supplied new constraints after escalation",
-            diff=diff_tasks(tasks, new_tasks),
-        )
+        constraints = dict(state["constraints"], **answer.get("constraints", {}))
+        text = str(answer.get("constraints", {}))
         return {
-            "constraints": constraints, "tasks": new_tasks, "rejections": 0, "proposed_plan": None,
-            "plan_version": plan_version, "trace": state["trace"] + [entry],
+            "pending": None, "constraints": constraints, "rejections": 0, "review_ok": "", "proposed_plan": None,
+            "trigger": f"new constraints: {text}",
+            "trace": _log(state, _entry(state, "user", "new_constraints", reason=text)),
         }
-
-    raise ValueError(f"unknown escalate decision: {decision}")
-
-
-# ---------- human approval (approve writes the files) ----------
+    text = f"{kind!r} refused: change a constraint or abandon"
+    return {"pending": dict(pending, error=text), "trace": _log(state, _entry(state, "guardrail", "refuse", reason=text))}
 
 
-def human_approval_node(state, faults):
-    constraints = dict(state["constraints"])
-    old_budget = constraints.get("budget_aed")
-    new_budget = faults.cut_budget(old_budget)
-
-    if new_budget != old_budget:
-        constraints["budget_aed"] = new_budget
-        cut_entry = trace_entry(
-            "faults", "cut_budget", state["plan_version"], reason=f"budget cut from {old_budget} to {new_budget} AED mid-run",
-        )
-        plan = state["proposed_plan"]
-        if plan and plan["result"]["promo_spend_aed"] > new_budget:
-            new_tasks = planner.apply_edit(state["tasks"], ["t3_optimise"])
-            plan_version = state["plan_version"] + 1
-            plan_entry = trace_entry(
-                "planner", "revise", plan_version, reason="budget cut makes the current plan infeasible; reoptimising",
-                diff=diff_tasks(state["tasks"], new_tasks),
-            )
-            return {
-                "constraints": constraints, "tasks": new_tasks, "plan_version": plan_version,
-                "proposed_plan": None, "trace": state["trace"] + [cut_entry, plan_entry],
-            }
-        return _ask_approval(state, constraints, [cut_entry])
-
-    return _ask_approval(state, constraints, [])
-
-
-def _ask_approval(state, constraints, extra_trace):
-    decision = interrupt({"type": "approval", "plan": state["proposed_plan"]})
-    kind = decision.get("decision")
-
-    if kind == "approve":
-        tasks = _mark(state["tasks"], "t5_finalize", "done")
-        plan = dict(state["proposed_plan"])
-        plan["start_date"] = date.fromisoformat(constraints["start_date"])
-        out_dir = state["out_dir"]
-        os.makedirs(out_dir, exist_ok=True)
-        ics_path = write_ics(plan, os.path.join(out_dir, "promo.ics"), approved=True)
-        docx_path = write_docx(plan, os.path.join(out_dir, "promo.docx"), approved=True)
-        entry = trace_entry(
-            "user", "approve", state["plan_version"], reason="plan approved",
-            result_summary=f"wrote {ics_path}, {docx_path}",
-        )
+def _answer_approval(state, pending, answer):
+    kind = answer.get("decision")
+    if kind == "approve" and state["review_ok"] == _plan_key(state["proposed_plan"]):
+        entry = _entry(state, "user", "approve", reason="plan approved", result_summary=_write_files(state))
         return {
-            "constraints": constraints, "tasks": tasks, "done": True,
-            "approvals": state["approvals"] + [{"decision": "approve"}],
-            "trace": state["trace"] + extra_trace + [entry],
+            "pending": None, "done": True, "tasks": _mark(state["tasks"], pending["task_id"], "done"),
+            "approvals": state["approvals"] + [{"decision": "approve"}], "trace": _log(state, entry),
         }
-
-    if kind == "reject":
-        entry = trace_entry("user", "reject", state["plan_version"], reason=decision.get("reason", "no reason given"))
-        return {
-            "constraints": constraints, "done": True,
-            "approvals": state["approvals"] + [{"decision": "reject"}],
-            "trace": state["trace"] + extra_trace + [entry],
-        }
-
     if kind == "edit":
-        edits = decision.get("edits", {})
-        constraints.update(edits)
-        affected = decision.get("affected_tasks", ["t3_optimise"])
-        new_tasks = planner.apply_edit(state["tasks"], affected)
-        plan_version = state["plan_version"] + 1
-        entry = trace_entry(
-            "user", "edit", plan_version, reason=f"edited {list(edits)}",
-            diff=diff_tasks(state["tasks"], new_tasks),
-        )
+        edits = answer.get("edits", {})
         return {
-            "constraints": constraints, "tasks": new_tasks, "plan_version": plan_version, "proposed_plan": None,
+            "pending": None, "constraints": dict(state["constraints"], **edits), "review_ok": "",
+            "proposed_plan": None, "trigger": f"user edit: {edits}",
             "approvals": state["approvals"] + [{"decision": "edit", "edits": edits}],
-            "trace": state["trace"] + extra_trace + [entry],
+            "trace": _log(state, _entry(state, "user", "edit", reason=f"edited {list(edits)}")),
         }
+    entry = _entry(state, "user", "reject", reason=answer.get("reason", "no reason given"))
+    return {
+        "pending": None, "done": True, "approvals": state["approvals"] + [{"decision": "reject"}],
+        "trace": _log(state, entry),
+    }
 
-    raise ValueError(f"unknown approval decision: {decision}")
+
+ANSWERS = {
+    "missing_info": _answer_missing_info, "plan_help": _answer_plan_help, "question": _answer_question,
+    "conflict": _answer_conflict, "infeasible": _answer_infeasible, "escalate": _answer_escalate,
+    "approval": _answer_approval,
+}
+
+
+def human_node(state):
+    pending = state["pending"]
+    answer = interrupt(pending)
+    return ANSWERS[pending["type"]](state, pending, answer)
 
 
 # ---------- wiring ----------
 
 
 def build_graph(faults=None):
-    """`faults` (a src.faults.FaultInjector) is bound here as a plain
-    Python closure, not stored in AgentState: it is a live object with
-    mutating internal flags (has this tool already crashed once?),
-    which the checkpointer cannot serialize. Everything that actually
-    needs to survive a resume -- which tool failed, what was cut --
-    is written into the trace and other plain-data state fields
-    instead."""
+    """`faults` is bound as a closure because it is a live object that
+    the checkpointer cannot save."""
     faults = faults or FaultInjector()
+    nodes = {
+        "extract": extract_node,
+        "plan": plan_node,
+        "analyst": lambda s: analyst_node(s, faults),
+        "critic": critic_node,
+        "ask_user": ask_node,
+        "finalise": lambda s: finalise_node(s, faults),
+        "human": human_node,
+        "stuck": stuck_node,
+    }
     g = StateGraph(AgentState)
-    g.add_node("extract", extract_node)
-    g.add_node("ask_missing", ask_missing_node)
-    g.add_node("build_graph", build_graph_node)
-    g.add_node("analyst_step", lambda state: analyst_step(state, faults))
-    g.add_node("planner_step", planner_step)
-    g.add_node("critic_step", critic_step)
-    g.add_node("escalate", escalate_node)
-    g.add_node("human_approval", lambda state: human_approval_node(state, faults))
-
+    targets = {name: name for name in nodes if name != "extract"}
+    targets["end"] = END
+    for name, node in nodes.items():
+        g.add_node(name, node)
+        g.add_conditional_edges(name, route, targets)
     g.set_entry_point("extract")
-    g.add_conditional_edges("extract", route_after_extract, {"ask_missing": "ask_missing", "build_graph": "build_graph"})
-    g.add_conditional_edges("ask_missing", route_after_extract, {"ask_missing": "ask_missing", "build_graph": "build_graph"})
-    g.add_conditional_edges("build_graph", route, _ROUTE_MAP)
-    g.add_conditional_edges("analyst_step", route, _ROUTE_MAP)
-    g.add_conditional_edges("planner_step", route, _ROUTE_MAP)
-    g.add_conditional_edges("critic_step", route, _ROUTE_MAP)
-    g.add_conditional_edges("escalate", route, _ROUTE_MAP)
-    g.add_conditional_edges("human_approval", route, _ROUTE_MAP)
-
-    return g.compile(checkpointer=MemorySaver())
+    return g.compile(checkpointer=MemorySaver()).with_config(recursion_limit=150)

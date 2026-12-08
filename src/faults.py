@@ -10,8 +10,7 @@ None). Each method is called from exactly one place in the pipeline:
   crash_tool_always   same spot; raises every time that tool is called.
   add_conflicting_doc src.analyst, when it builds the RAG index --
                       points it at docs_kb_conflict/ as well.
-  drop_retailer       src.tools.optimiser, when the candidate retailer
-                      list is assembled.
+  drop_retailer       src.graph, same moment as cut_budget.
 """
 
 import os
@@ -36,6 +35,7 @@ class FaultInjector:
         self.new_budget_aed = new_budget_aed
         self._crash_used = False
         self._budget_cut = False
+        self._dropped = False
 
     def cut_budget(self, budget_aed):
         """Fires at most once per run: a real mid-run cut happens a single
@@ -57,7 +57,9 @@ class FaultInjector:
     def rag_extra_folder(self):
         return CONFLICT_FOLDER if self.fault == ADD_CONFLICTING_DOC else None
 
-    def filter_retailers(self, retailers):
-        if self.fault == DROP_RETAILER:
-            return [r for r in retailers if r != self.drop]
-        return retailers
+    def dropped_retailer(self):
+        """The retailer that disappears mid-run; fires at most once."""
+        if self.fault == DROP_RETAILER and not self._dropped:
+            self._dropped = True
+            return self.drop
+        return None

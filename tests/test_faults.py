@@ -8,7 +8,7 @@ def test_no_fault_is_a_no_op():
     assert f.cut_budget(1000) == 1000
     f.maybe_crash("simulator")  # must not raise
     assert f.rag_extra_folder() is None
-    assert f.filter_retailers(["A", "B"]) == ["A", "B"]
+    assert f.dropped_retailer() is None
 
 
 def test_cut_budget_lowers_but_never_raises():
@@ -49,6 +49,7 @@ def test_add_conflicting_doc_returns_conflict_folder():
     assert f.rag_extra_folder().endswith("docs_kb_conflict")
 
 
-def test_drop_retailer_removes_named_retailer():
+def test_drop_retailer_fires_once():
     f = FaultInjector(fault="drop_retailer", drop="Qwikstop")
-    assert f.filter_retailers(["Sahara Mart", "Qwikstop"]) == ["Sahara Mart"]
+    assert f.dropped_retailer() == "Qwikstop"
+    assert f.dropped_retailer() is None

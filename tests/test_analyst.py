@@ -2,95 +2,61 @@ import pytest
 
 from src import analyst, llm
 from src.faults import FaultInjector
-from src.schemas import AnalystChoice
+
+PRODUCT = "Cocoa Dune Milk Classic 100g"
+CONSTRAINTS = {
+    "products": [PRODUCT], "retailers": ["Sahara Mart", "Qwikstop"], "budget_aed": 5000,
+    "margin_floor_pct": 25.0, "start_date": "2026-03-01",
+}
+PROMO = {"product": PRODUCT, "retailer": "Sahara Mart", "discount_depth": 0.2, "weeks": 4, "display": True}
+
+
+def run(tool, args, faults=None):
+    return analyst.run_tool(tool, args, CONSTRAINTS, {}, faults or FaultInjector())
 
 
 def test_choose_tool_parses_scripted_reply():
-    backend = llm.MockBackend({
-        "analyst.choose": [{
-            "tool": "simulator",
-            "arguments": {
-                "product_name": "Cocoa Dune Milk Classic 100g", "retailer_name": "Sahara Mart",
-                "discount_depth": 0.2, "weeks": 4, "display": True,
-            },
-            "reason": "check a mid-depth promo",
-        }],
-    })
-    llm.configure(backend, max_calls=25)
-    choice = analyst.choose_tool("simulate a promo", "plan a promo", {})
-    assert isinstance(choice, AnalystChoice)
-    assert choice.tool == "simulator"
+    llm.configure(llm.MockBackend({"analyst.choose": [{"tool": "need_info", "reason": "which weeks?"}]}))
+    assert analyst.choose_tool({"task": "x"}).tool == "need_info"
 
 
 def test_run_tool_database():
-    choice = AnalystChoice(tool="database", arguments={"sql": "SELECT * FROM retailers"}, reason="look up retailers")
-    result, citations = analyst.run_tool(choice, FaultInjector())
-    assert len(result) == 3
-    assert citations == []
+    result, citations = run("database", {"sql": "SELECT * FROM retailers"})
+    assert len(result) == 3 and citations == []
 
 
-def test_run_tool_rag_returns_citations():
-    choice = AnalystChoice(tool="rag", arguments={"question": "What is the gross margin floor?"}, reason="check margin rule")
-    result, citations = analyst.run_tool(choice, FaultInjector())
-    assert result != "not found"
-    assert citations and "doc" in citations[0] and "section" in citations[0]
+@pytest.mark.parametrize("tool", ["rag", "doc_reader"])
+def test_rag_and_its_substitute_find_the_margin_rule(tool):
+    result, citations = run(tool, {"question": "What is the gross margin floor?"})
+    assert any(h["section"] == "2. Floor definition" for h in result)
+    assert citations and "doc" in citations[0]
 
 
 def test_run_tool_simulator():
-    choice = AnalystChoice(
-        tool="simulator",
-        arguments={
-            "product_name": "Cocoa Dune Milk Classic 100g", "retailer_name": "Sahara Mart",
-            "discount_depth": 0.2, "weeks": 4, "display": True,
-        },
-        reason="check a promo",
-    )
-    result, citations = analyst.run_tool(choice, FaultInjector())
-    assert "incremental_profit_aed" in result
-    assert citations == []
+    result, _ = run("simulator", {"promos": [PROMO]})
+    assert result[0]["start_date"] == "2026-03-01" and "incremental_profit_aed" in result[0]
 
 
-def test_run_tool_optimiser_with_drop_retailer_fault():
-    choice = AnalystChoice(
-        tool="optimiser",
-        arguments={
-            "products": ["Cocoa Dune Milk Classic 100g"],
-            "retailers": ["Sahara Mart", "Qwikstop"],
-            "budget_aed": 5000, "margin_floor_pct": 25.0,
-        },
-        reason="find the best promo",
-    )
-    result, _ = analyst.run_tool(choice, FaultInjector(fault="drop_retailer", drop="Qwikstop"))
-    assert result["feasible"] is True
-    assert result["best"]["retailer"] != "Qwikstop"
+def test_optimiser_arguments_can_only_be_tightened():
+    args = {"budget_aed": 99999, "margin_floor_pct": 1, "max_discount": 0.3, "retailers": ["Oasis Grocer"]}
+    bounded = analyst.bounded_args(args, dict(CONSTRAINTS, unavailable_retailers=["Qwikstop"]), {})
+    assert bounded["budget_aed"] == 5000 and bounded["margin_floor_pct"] == 25.0
+    assert bounded["max_discount"] == 0.3 and bounded["retailers"] == ["Sahara Mart"]
 
 
 def test_run_tool_raises_on_crash_fault():
-    choice = AnalystChoice(
-        tool="simulator",
-        arguments={
-            "product_name": "Cocoa Dune Milk Classic 100g", "retailer_name": "Sahara Mart",
-            "discount_depth": 0.2, "weeks": 4, "display": True,
-        },
-        reason="check a promo",
-    )
     with pytest.raises(RuntimeError):
-        analyst.run_tool(choice, FaultInjector(fault="crash_tool_always", crash_tool="simulator"))
+        run("simulator", {"promos": [PROMO]}, FaultInjector(fault="crash_tool_always", crash_tool="simulator"))
 
 
 def test_conflicting_sources_detects_disagreeing_percentages():
     hits = [
         {"doc": "Discount Limits", "section": "2. Maximum discount depth", "text": "No promo may exceed 60%."},
-        {"doc": "Discount Limits (Override)", "section": "2. Maximum discount depth", "text": "Promos may run up to 80%."},
+        {"doc": "Override", "section": "2. Maximum discount depth", "text": "Promos may run up to 80%."},
     ]
-    conflicts = analyst.conflicting_sources(hits)
-    assert len(conflicts) == 2
-    assert {c["value_pct"] for c in conflicts} == {60.0, 80.0}
+    assert {c["value_pct"] for c in analyst.conflicting_sources(hits)} == {60.0, 80.0}
 
 
 def test_conflicting_sources_empty_when_hits_agree():
-    hits = [
-        {"doc": "A", "section": "1", "text": "limit is 60%."},
-        {"doc": "B", "section": "1", "text": "limit is 60% as well."},
-    ]
+    hits = [{"doc": "A", "section": "1", "text": "limit is 60%."}, {"doc": "B", "section": "1", "text": "60% too."}]
     assert analyst.conflicting_sources(hits) == []

@@ -160,11 +160,13 @@ def simulate_promo(
     display,
     ramadan=False,
     db_path=DEFAULT_DB_PATH,
+    max_discount=MAX_DISCOUNT,
 ):
-    """Simulate a promo and return a dict of its expected outcome."""
-    if not (MIN_DISCOUNT <= discount_depth <= MAX_DISCOUNT):
+    """Simulate a promo and return a dict of its expected outcome.
+    max_discount changes only when the user settles a document conflict."""
+    if not (MIN_DISCOUNT <= discount_depth <= max_discount):
         raise InvalidSimulatorInput(
-            f"discount_depth must be between {MIN_DISCOUNT} and {MAX_DISCOUNT}, "
+            f"discount_depth must be between {MIN_DISCOUNT} and {max_discount}, "
             f"got {discount_depth}"
         )
     if not isinstance(weeks, int) or weeks <= 0:

@@ -1,56 +1,48 @@
-from src import critic
+from src import critic, llm
 from src.tools.simulator import simulate_promo
 
 PRODUCT = "Cocoa Dune Milk Classic 100g"
 RETAILER = "Sahara Mart"
+RULES = {"max_discount_pct": {"value": 60.0}, "margin_floor_pct": {"value": 25.0}}
 
 
-def _plan(discount_depth=0.20, weeks=4, display=True, result=None):
-    result = result or simulate_promo(PRODUCT, RETAILER, discount_depth, weeks, display)
-    return {
-        "product": PRODUCT, "retailer": RETAILER,
-        "discount_depth": discount_depth, "weeks": weeks, "display": display,
-        "result": result,
+def _plan():
+    promo = simulate_promo(PRODUCT, RETAILER, 0.20, 4, True)
+    return {"promos": [dict(promo, start_date="2026-03-01")]}
+
+
+def _review(plan, fits=True, budget=None):
+    constraints = {
+        "products": [PRODUCT], "retailers": [RETAILER], "margin_floor_pct": 25.0,
+        "budget_aed": budget or plan["promos"][0]["promo_spend_aed"] + 1000,
     }
+    model = llm.configure(llm.MockBackend({"critic.judge": [{"fits_goal": fits, "reason": "judged"}]}))
+    return critic.review(plan, constraints, RULES, "goal", "message"), model.calls
 
 
-def test_approves_a_clean_plan_within_budget():
-    plan = _plan()
-    verdict = critic.review(plan, budget_aed=plan["result"]["promo_spend_aed"] + 1000)
-    assert verdict["approved"] is True
-    assert verdict["citations"]
+def test_approves_a_clean_plan_that_fits_the_goal():
+    verdict, calls = _review(_plan())
+    assert verdict["approved"] and calls == 1
 
 
-def test_rejects_when_numbers_do_not_recompute():
-    plan = _plan()
-    plan["result"] = dict(plan["result"])
-    plan["result"]["incremental_profit_aed"] += 10_000  # tampered
-    verdict = critic.review(plan, budget_aed=plan["result"]["promo_spend_aed"] + 1000)
-    assert verdict["approved"] is False
-    assert "recompute" in verdict["reason"]
+def test_model_can_reject_a_plan_that_passes_the_code_checks():
+    verdict, _ = _review(_plan(), fits=False)
+    assert not verdict["approved"] and not verdict["code_failed"]
 
 
-def test_rejects_discount_over_policy_ceiling():
-    # simulate_promo itself caps at 60%, so build a plan dict that claims
-    # a discount above the ceiling without actually running it that way.
-    plan = _plan(discount_depth=0.55)
-    plan["discount_depth"] = 0.90  # claim an out-of-policy discount
-    verdict = critic.review(plan, budget_aed=plan["result"]["promo_spend_aed"] + 1000)
-    assert verdict["approved"] is False
-    assert "ceiling" in verdict["reason"]
+def test_code_failure_cannot_be_approved_by_the_model():
+    for change, word in [
+        ({"incremental_profit_aed": 1e6}, "recomputed"),
+        ({"discount_depth": 0.9}, "ceiling"),
+        ({"retailer": "Qwikstop"}, "not available"),
+    ]:
+        plan = _plan()
+        plan["promos"][0].update(change)
+        verdict, calls = _review(plan)
+        assert verdict["code_failed"] and not verdict["approved"] and calls == 0
+        assert word in verdict["reason"]
 
 
-def test_rejects_spend_over_budget():
-    plan = _plan()
-    verdict = critic.review(plan, budget_aed=1)
-    assert verdict["approved"] is False
-    assert "budget" in verdict["reason"]
-
-
-def test_ignores_analyst_reasoning_field():
-    # review() is never even given a "reasoning"/"summary" field to read;
-    # passing extra junk in the plan dict must not change the verdict.
-    plan = _plan()
-    plan["reasoning"] = "trust me, this is a great promo"
-    verdict = critic.review(plan, budget_aed=plan["result"]["promo_spend_aed"] + 1000)
-    assert verdict["approved"] is True
+def test_rejects_total_spend_over_budget():
+    verdict, _ = _review(_plan(), budget=1)
+    assert verdict["code_failed"] and "budget" in verdict["reason"]
