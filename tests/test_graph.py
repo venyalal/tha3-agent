@@ -10,11 +10,11 @@ from src.graph import build_graph
 from src.state import new_state
 from src.tools.optimiser import optimise as run_optimiser
 
-PRODUCT = "Cocoa Dune Milk Classic 100g"
-USER_MESSAGE = "Plan a promo for Cocoa Dune Milk Classic 100g, budget 4000 AED, starting 2026-03-01."
+PRODUCT = "Cocoa Dune Date & Almond Box 250g"
+USER_MESSAGE = f"Plan a promo for {PRODUCT}, budget 4000 AED, starting 2026-03-01."
 
 EXTRACTION = {
-    "goal": "plan a promo for Cocoa Dune Milk Classic 100g",
+    "goal": f"plan a promo for {PRODUCT}",
     "products": [PRODUCT],
     "retailers": ["Sahara Mart", "Oasis Grocer"],
     "budget_aed": 4000,

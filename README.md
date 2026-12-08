@@ -17,11 +17,15 @@ Foundation (no agents, no LLM calls):
   `data/truth.json` (the elasticities/lifts used to generate the data;
   the app code never reads this file).
 - `src/tools/database.py` -- read-only SQL query tool (SELECT only).
-- `src/tools/simulator.py` -- promo outcome simulator; fits elasticity
-  from `promo.db` by a log-log regression (never from `truth.json`).
+- `src/tools/simulator.py` -- promo outcome simulator; fits elasticity,
+  display lift and Ramadan lift from `promo.db` by a log-log regression
+  (never from `truth.json`). Charges each retailer's display fee (from
+  the `retailers` table) against promo spend and incremental profit.
   Also runs a Monte Carlo over the fitted elasticity's own standard
-  error, for a P10-P90 profit range and the chance of meeting a margin
-  floor (`simulate_promo_distribution`).
+  error, for a P10-P90 profit range, a plain yes/no margin-floor check
+  (gross margin here depends only on price and unit cost, so it cannot
+  change with the redrawn elasticity) and the chance of making extra
+  profit (`simulate_promo_distribution`).
 - `src/tools/documents.py` -- writes a `.ics` promo calendar and a
   `.docx` plan; both require `approved=True`.
 - `src/rag.py` -- hybrid BM25 + TF-IDF retrieval over `docs_kb/`.

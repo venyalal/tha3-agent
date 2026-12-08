@@ -11,7 +11,7 @@ policy.
 
 ## 3. Category exception for Gift Boxes
 Cocoa Dune Date & Almond Box 250g (category: Gift Box) may not be
-discounted below 60% either, but Planner agents should prefer discounts
+discounted by more than 60% either, but Planner agents should prefer discounts
 of 50% or less for this item, since gift boxes are margin-sensitive and
 sell strongly around Ramadan without needing the deepest discount.
 

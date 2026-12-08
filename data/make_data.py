@@ -32,9 +32,9 @@ DB_PATH = os.path.join(HERE, "promo.db")
 TRUTH_PATH = os.path.join(HERE, "truth.json")
 
 RETAILERS = [
-    {"name": "Sahara Mart", "channel": "hypermarket", "size_mult": 1.6},
-    {"name": "Oasis Grocer", "channel": "supermarket", "size_mult": 1.0},
-    {"name": "Qwikstop", "channel": "convenience", "size_mult": 0.5},
+    {"name": "Sahara Mart", "channel": "hypermarket", "size_mult": 1.6, "display_fee_aed": 2500.0},
+    {"name": "Oasis Grocer", "channel": "supermarket", "size_mult": 1.0, "display_fee_aed": 1200.0},
+    {"name": "Qwikstop", "channel": "convenience", "size_mult": 0.5, "display_fee_aed": 400.0},
 ]
 
 # base_weekly_units is the demand at Oasis Grocer (size_mult == 1.0) with no
@@ -180,7 +180,8 @@ def build_db(rows):
         """CREATE TABLE retailers (
             retailer_id INTEGER PRIMARY KEY,
             name TEXT UNIQUE NOT NULL,
-            channel TEXT NOT NULL
+            channel TEXT NOT NULL,
+            display_fee_aed REAL NOT NULL
         )"""
     )
     cur.execute(
@@ -205,7 +206,8 @@ def build_db(rows):
         )
     for i, r in enumerate(RETAILERS, start=1):
         cur.execute(
-            "INSERT INTO retailers VALUES (?,?,?)", (i, r["name"], r["channel"])
+            "INSERT INTO retailers VALUES (?,?,?,?)",
+            (i, r["name"], r["channel"], r["display_fee_aed"]),
         )
     for row in rows:
         cur.execute(
@@ -236,7 +238,10 @@ def write_truth():
         "ramadan_ranges": [
             [r[0].isoformat(), r[1].isoformat()] for r in RAMADAN_RANGES
         ],
-        "retailers": {r["name"]: {"size_mult": r["size_mult"]} for r in RETAILERS},
+        "retailers": {
+            r["name"]: {"size_mult": r["size_mult"], "display_fee_aed": r["display_fee_aed"]}
+            for r in RETAILERS
+        },
         "products": {
             p["name"]: {
                 "elasticity": p["elasticity"],
