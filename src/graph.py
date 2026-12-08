@@ -32,6 +32,7 @@ from src import analyst, critic, diagnose, llm, planner
 from src.faults import FaultInjector
 from src.rag import NOT_FOUND
 from src.state import AgentState, diff_tasks, trace_entry
+from src.tool_calls import check_call, check_output
 from src.tools.database import QueryNotAllowed, query
 from src.tools.documents import write_docx, write_ics
 from src.tools.simulator import InvalidSimulatorInput
@@ -123,6 +124,7 @@ def extract_node(state):
     }
     if not constraints["retailers"]:
         constraints["retailers"] = query("SELECT name FROM retailers")["name"].tolist()
+    constraints.update(state.get("overrides", {}))
     update = {"goal": e.goal, "constraints": constraints, "trigger": "start"}
     missing = planner.missing_from_constraints(constraints)
     if missing:
@@ -225,6 +227,7 @@ def analyst_node(state, faults):
     try:
         tool, args, reason = _analyst_choice(state, task)
         if tool == "need_info":
+            check_call(tool, args)
             text = args.get("question") or reason
             return {
                 "tasks": failed, "messages": _message(state, "analyst", "planner", text),
@@ -387,10 +390,12 @@ def finalise_node(state, faults):
 
 
 def _write_files(state):
+    check_call("documents", {"promos": state["proposed_plan"]["promos"]})
     promos = [dict(p, start_date=date.fromisoformat(p["start_date"])) for p in state["proposed_plan"]["promos"]]
     os.makedirs(state["out_dir"], exist_ok=True)
     ics = write_ics({"promos": promos}, os.path.join(state["out_dir"], "promo.ics"), approved=True)
     docx = write_docx({"promos": promos}, os.path.join(state["out_dir"], "promo.docx"), approved=True)
+    check_output("documents", [ics, docx])
     return f"wrote {ics}, {docx}"
 
 

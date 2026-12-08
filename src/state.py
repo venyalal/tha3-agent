@@ -77,6 +77,7 @@ class AgentState(TypedDict, total=False):
     settled: dict  # section title -> document the user chose
     review_ok: str  # the plan (as JSON) that passed review
     stop_reason: str
+    overrides: dict  # constraints that replace the extracted ones (break-it reruns)
 
 
 def new_state(user_message, out_dir="."):

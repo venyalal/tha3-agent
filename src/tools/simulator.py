@@ -238,6 +238,7 @@ def simulate_promo_distribution(
     db_path=DEFAULT_DB_PATH,
     n_draws=1000,
     seed=0,
+    max_discount=MAX_DISCOUNT,
 ):
     """Monte Carlo profit range over the fitted elasticity's own
     uncertainty. Redraws the elasticity n_draws times from
@@ -255,9 +256,9 @@ def simulate_promo_distribution(
     Returns P10/P50/P90 incremental profit, `meets_margin_floor` and
     `prob_extra_profit`.
     """
-    if not (MIN_DISCOUNT <= discount_depth <= MAX_DISCOUNT):
+    if not (MIN_DISCOUNT <= discount_depth <= max_discount):
         raise InvalidSimulatorInput(
-            f"discount_depth must be between {MIN_DISCOUNT} and {MAX_DISCOUNT}, got {discount_depth}"
+            f"discount_depth must be between {MIN_DISCOUNT} and {max_discount}, got {discount_depth}"
         )
     if not isinstance(weeks, int) or weeks <= 0:
         raise InvalidSimulatorInput(f"weeks must be a positive integer, got {weeks}")

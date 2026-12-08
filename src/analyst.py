@@ -16,6 +16,7 @@ import re
 from src import llm
 from src.rag import DEFAULT_KB_FOLDER, NOT_FOUND, build_index, load_sections
 from src.schemas import AnalystChoice
+from src.tool_calls import check_call, check_output
 from src.tools.database import query
 from src.tools.optimiser import optimise
 from src.tools.simulator import MAX_DISCOUNT, simulate_promo
@@ -106,7 +107,15 @@ def read_documents(question, extra_folder):
 
 
 def run_tool(tool, args, constraints, rules, faults):
-    """Run one tool for real and return (result, citations)."""
+    """Check the call, run the tool, check what it returned. Returns
+    (result, citations)."""
+    check_call(tool, args)
+    result, citations = _execute(tool, args, constraints, rules, faults)
+    check_output(tool, result)
+    return result, citations
+
+
+def _execute(tool, args, constraints, rules, faults):
     faults.maybe_crash("simulator" if tool == "compare" else tool)
 
     if tool == "database":
@@ -129,7 +138,7 @@ def run_tool(tool, args, constraints, rules, faults):
             p["start_date"] = constraints["start_date"]
         return result, []
 
-    raise ValueError(f"unknown tool: {tool}")
+    raise ValueError(f"{tool} cannot be executed")
 
 
 def conflicting_sources(hits):

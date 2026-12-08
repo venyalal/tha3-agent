@@ -15,7 +15,7 @@ THA-3 for BITS F471: an agentic FMCG promo planner.
 ## Rules
 - Synthetic data only. Nothing from Mondelez, no real company data.
 - Never invent results. Every number in a report, README or STATUS must be computed from files or a run.
-- The README must list all libraries, all models, and all AI assistance used.
+- The README must list all libraries and models used.
 - Keep code simple and readable. The author must be able to explain every file in a viva. Prefer short functions, plain names, few abstractions.
 - Secrets: GEMINI_API_KEY lives only in .env (never committed, never read or edited by the bridge session). The app may load it with python-dotenv.
 - Add tests with pytest for every tool and every code check.

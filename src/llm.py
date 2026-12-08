@@ -112,6 +112,13 @@ def configure(backend, max_calls=25, max_retries=3, backoff_seconds=0.0):
     return _default
 
 
+def use(instance):
+    """Make an existing LLM instance the default again (the app keeps one
+    per run)."""
+    global _default
+    _default = instance
+
+
 def call(prompt, schema, tag="default"):
     if _default is None:
         raise LLMError("no LLM backend configured; call llm.configure(...) first")

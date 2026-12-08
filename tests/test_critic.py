@@ -46,3 +46,22 @@ def test_code_failure_cannot_be_approved_by_the_model():
 def test_rejects_total_spend_over_budget():
     verdict, _ = _review(_plan(), budget=1)
     assert verdict["code_failed"] and "budget" in verdict["reason"]
+
+
+def test_critic_judges_from_goal_rules_and_recomputed_numbers_only():
+    prompts = []
+
+    class Spy:
+        def generate(self, prompt, tag):
+            prompts.append(prompt)
+            return {"fits_goal": True, "reason": "ok"}
+
+    plan = _plan()
+    plan["promos"][0]["analyst_reason"] = "SECRET REASONING"
+    constraints = {"products": [PRODUCT], "retailers": [RETAILER], "margin_floor_pct": 25.0, "budget_aed": 1e6}
+    llm.configure(Spy())
+    verdict = critic.review(plan, constraints, RULES, "sell more in March", "message")
+    assert verdict["approved"]
+    for part in ("sell more in March", "max_discount_pct", "recomputed_promos", "incremental_profit_aed"):
+        assert part in prompts[0]
+    assert "SECRET REASONING" not in prompts[0]

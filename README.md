@@ -1,145 +1,127 @@
-# THA-3: Agentic FMCG Promo Planner (BITS F471)
+# THA-3: Agentic FMCG promo planner (BITS F471)
 
-A synthetic promo-planning assistant for an invented chocolate brand,
-"Cocoa Dune", sold through three invented UAE retailers. The repo has
-two layers: a foundation layer (synthetic data, promo simulator,
-database tool, RAG, calendar/document writers) and an agents layer
-(Planner, Analyst, Critic, running as a LangGraph loop with human
-interrupts). There is no Streamlit UI yet. The agents layer runs on a
-scripted mock LLM backend only; it makes zero real API calls.
+A promo planner for an invented chocolate brand, "Cocoa Dune", sold through
+three invented UAE retailers. A Planner, an Analyst and a Critic work as a
+LangGraph loop, stop for human decisions, and are shown in a Streamlit app.
 
-All data, brands, retailers and figures are synthetic/invented. No
-Mondelez or other real company data is used anywhere in this project.
-
-## Layout
-Foundation (no agents, no LLM calls):
-- `data/make_data.py` -- generates `data/promo.db` (SQLite) and
-  `data/truth.json` (the elasticities/lifts used to generate the data;
-  the app code never reads this file).
-- `src/tools/database.py` -- read-only SQL query tool (SELECT only).
-- `src/tools/simulator.py` -- promo outcome simulator; fits elasticity,
-  display lift and Ramadan lift from `promo.db` by a log-log regression
-  (never from `truth.json`). Charges each retailer's display fee (from
-  the `retailers` table) against promo spend and incremental profit.
-  Also runs a Monte Carlo over the fitted elasticity's own standard
-  error, for a P10-P90 profit range, a plain yes/no margin-floor check
-  (gross margin here depends only on price and unit cost, so it cannot
-  change with the redrawn elasticity) and the chance of making extra
-  profit (`simulate_promo_distribution`).
-- `src/tools/documents.py` -- writes a `.ics` promo calendar and a
-  `.docx` plan; both require `approved=True`.
-- `src/rag.py` -- hybrid BM25 + TF-IDF retrieval over `docs_kb/`.
-- `docs_kb/` -- 8 short markdown policy/reference documents, each
-  split into numbered sections for retrieval.
-- `docs_kb_conflict/` -- one document that contradicts the discount
-  limit in `docs_kb/`; used to test that it is *not* indexed by
-  default (only via `build_index(extra_folder=...)`), and as the
-  `add_conflicting_doc` fault.
-
-Agents (mock LLM backend only):
-- `src/llm.py` -- one `call(prompt, schema)` entry point; a scripted
-  `MockBackend` and a `GeminiBackend` (unused in this layer's tests).
-  Counts calls, retries rate limits with backoff, caps calls per run.
-- `src/state.py` -- the shared state dict (goal, constraints, task
-  graph, evidence, trace, ...) and `check_acyclic()`.
-- `src/planner.py` -- extracts goal/constraints; the model chooses the
-  task list at run time and may change it on the triggers listed in the
-  file's docstring.
-- `src/analyst.py` -- the model picks a tool and arguments for one task
-  (or asks the Planner for information); code runs the tool.
-- `src/critic.py` -- code checks (recomputed numbers, rules,
-  constraints), then one model call on fit with the user's goal. Never
-  sees the Analyst's reasoning.
-- `src/tools/optimiser.py` -- chooses a portfolio of promos sharing one
-  budget (at most one per product and retailer); reports the smallest
-  relaxation if infeasible.
-- `src/diagnose.py` -- pure-code failure classifier (TOOL_FAULT,
-  PLAN_FAULT, MISSING_INFO, CONFLICT, INFEASIBLE). No LLM involved.
-- `src/faults.py` -- injectable failures for tests and the CLI demo.
-- `src/graph.py` -- the LangGraph loop wiring the above together, with
-  `interrupt()` wherever a human is needed, and a checkpointer.
-  Finished tasks and evidence are kept when the plan changes.
-- `src/run.py` -- CLI demo:
-  `python -m src.run --mock [--goal NAME] [--fault NAME]`.
-- `tests/` -- pytest tests for every tool, every code check, and the
-  full graph loop (normal run, missing info, each fault, critic
-  rejection/escalation, user edit, infeasible goal, call cap, no
-  document without approval).
-
-## What the model decides and what code decides
-Model-decided (one call each):
-- reading the goal and constraints from the user's message;
-- which tasks to run, how many, in what order and with which
-  dependencies, and after a trigger whether to continue, add, drop,
-  reorder or stop;
-- the Analyst's tool and arguments (optimiser limits can only be made
-  tighter than the user's);
-- whether a plan that passed the code checks fits the user's goal.
-
-Code-decided, which the model cannot change:
-- the menu of task kinds (retrieve, query, simulate, optimise, compare,
-  ask_user, review, finalise) and which agent owns each;
-- when the Planner is consulted, and validation of its list (cycles,
-  unknown dependencies, at most 12 tasks);
-- all numbers, the portfolio search and the failure diagnosis;
-- rules retrieved before a review, an approved review before finalise,
-  human approval before files, the call cap (default 25);
-- retry once, then a substitute (only `rag` has one: reading the
-  documents directly), otherwise stop and tell the user;
-- escalation after 3 rejections; a failed budget, margin or policy check
-  cannot be overridden, only the constraint changed.
-
-Limits:
-- Tests and the demo use a scripted mock. They show that the loop runs
-  whatever valid list it is given, not how well a real model plans. No
-  real model has been run yet.
-- Optimised promos all start on the requested date, and Ramadan is not
-  applied from the date in the agent loop.
-- Retailer terms documents are retrievable but not checked by code.
+All data, brands, retailers and figures are synthetic. No Mondelez or other
+real company data is used.
 
 ## Setup
 ```
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python data/make_data.py
 ```
 
 ## Run
 ```
-python data/make_data.py              # builds data/promo.db and data/truth.json
-pytest -q                             # runs the test suite
-python -m src.run --mock              # one demo run, no fault, prints the trace
-python -m src.run --mock --fault cut_budget   # same, with a fault injected
+.venv/bin/streamlit run app.py                 # the app
+.venv/bin/python -m pytest -q                  # the tests (mock model only)
+.venv/bin/python -m src.run --mock             # command line demo, prints the trace
+.venv/bin/python -m src.run --mock --fault cut_budget
 ```
-`--fault` also accepts `crash_tool_once`, `crash_tool_always`,
-`add_conflicting_doc` and `drop_retailer` (see `src/faults.py`).
+`--fault` accepts `cut_budget`, `crash_tool_once`, `crash_tool_always`,
+`add_conflicting_doc` and `drop_retailer`.
+
+## The app
+- Left: chat. State a goal or pick one of three examples. Follow-up questions
+  about the rules, spend, profit or the Critic's verdict are answered by code
+  from the current run, with no model call. A message that states a new budget,
+  retailer, start date or margin floor, without a question mark, edits the plan.
+- Centre: the task graph with status colours and the plan version, then the
+  plan card with products, retailers, dates, discount, spend, the P10 to P90
+  range of extra profit, the margin floor chance and the cited sections.
+  Approve, Edit and Reject are below it. The `.ics` and `.docx` downloads appear
+  only after approval.
+- Right: the agent trace in sentences.
+- Sidebar: the model switch (Mock by default) and the break-it panel. Each
+  button reruns the last goal with one fault and shows the diagnosis and the
+  plan before and after. The budget cut halves the previous spend, and the
+  dropped retailer is the first one in the previous plan.
+
+To use Gemini, copy `.env.example` to `.env`, fill in the key and choose
+"Gemini" in the sidebar. This makes real API calls.
+
+## Layout
+- `app.py`: the Streamlit screen.
+- `src/session.py`: one run as the app sees it.
+- `src/view.py`: task graph, trace sentences, plan details, follow-up answers.
+- `src/app_mock.py`: the mock model for typed messages.
+- `src/graph.py`: the LangGraph loop, its human interrupts and checkpointer.
+- `src/planner.py`, `src/analyst.py`, `src/critic.py`: the three agents.
+- `src/tool_calls.py`: pydantic checks on tool names, arguments and outputs.
+- `src/diagnose.py`: failure classification in plain code (TOOL_FAULT,
+  PLAN_FAULT, MISSING_INFO, CONFLICT, INFEASIBLE).
+- `src/faults.py`: the injectable failures.
+- `src/llm.py`, `src/schemas.py`, `src/state.py`: model backends, reply
+  schemas and shared state.
+- `src/run.py`: the command line demo.
+- `src/rag.py`: BM25 and TF-IDF retrieval over `docs_kb/`.
+- `src/tools/`: read-only database query, promo simulator, optimiser, and
+  calendar and document writers.
+- `data/make_data.py`: generates `data/promo.db` and `data/truth.json`. The
+  app never reads `truth.json`.
+- `docs_kb/`: 8 policy and reference documents. `docs_kb_conflict/` holds one
+  that contradicts the discount limit and is indexed only by that fault.
+- `tests/`: pytest tests.
+
+The simulator fits price elasticity, display lift and Ramadan lift from the
+database by a log-log regression, charges display fees, and draws the
+elasticity from its standard error to get the profit range.
+
+## What the model decides and what code decides
+Model:
+- reading the goal and constraints from the message;
+- which tasks to run, in what order, and whether to change them after a trigger;
+- the Analyst's tool and arguments (optimiser limits can only be tightened);
+- whether a plan that passed the code checks fits the goal. The Critic sees the
+  goal, the retrieved rules and recomputed numbers, never the Analyst's
+  reasoning.
+
+Code:
+- the menu of task kinds and their owners, and validation of the task list
+  (no cycles, no unknown dependencies, at most 12 tasks);
+- validation of every tool call. A malformed call is diagnosed and not run;
+- all numbers, the portfolio search and the failure diagnosis;
+- rules retrieved before a review, an approved review before finalising, human
+  approval before files, and at most 25 model calls per run;
+- retry once, then a substitute (only `rag` has one), otherwise stop;
+- escalation after 3 rejections. A failed budget, margin or policy check cannot
+  be overridden.
+
+## Limits
+- Tests, the demo and Mock mode use a scripted model. Its task lists are written
+  by hand and it reads messages with regular expressions. It shows how the loop
+  behaves, not how well a real model plans. Gemini has not been run.
+- Optimised promos all start on the requested date, and the agent loop does not
+  apply Ramadan from the date.
+- Retailer terms documents can be retrieved but are not checked by code.
+- Gross margin depends only on price and unit cost, so the margin floor chance
+  is always 0% or 100%.
 
 ## Libraries used
-- `numpy` -- synthetic data generation, log-log regression, Monte Carlo draws.
-- `pandas` -- reading SQL query results.
-- `scikit-learn` -- TF-IDF vectorizer and cosine similarity for RAG.
-- `rank-bm25` -- BM25 keyword ranking for RAG.
-- `python-docx` -- writing the `.docx` promo plan.
-- `icalendar` -- writing the `.ics` promo calendar.
-- `pytest` -- tests.
-- `sqlite3` (Python standard library) -- the database itself.
-- `langgraph` -- the Planner/Analyst/Critic loop, its interrupts and checkpointer.
-- `pydantic` -- schemas for every structured LLM reply, validated in `src/llm.py`.
-- `google-genai` -- the real Gemini backend in `src/llm.py` (not used by any test
-  or by `src/run.py`, which only runs the mock backend).
+- `streamlit`: the app, and its test runner.
+- `langgraph`: the agent loop, interrupts and checkpointer.
+- `pydantic`: schemas for model replies and tool calls.
+- `google-genai`: the Gemini backend.
+- `python-dotenv`: loads the API key when Gemini is chosen.
+- `numpy`: synthetic data, regression and Monte Carlo draws.
+- `pandas`: SQL query results.
+- `scikit-learn`: TF-IDF for retrieval.
+- `rank-bm25`: BM25 for retrieval.
+- `python-docx`: the `.docx` plan.
+- `icalendar`: the `.ics` calendar.
+- `pytest`: tests.
+- `sqlite3` (standard library): the database.
 
-Present in `requirements.txt` but not yet used by any layer: `python-dotenv`,
-`streamlit`, `plotly`.
+`plotly` is in `requirements.txt` but is not used.
 
 ## Models used
-No model is called anywhere in this repo's tests or in `src/run.py`: both run
-on `src.llm.MockBackend`, a scripted stand-in, to keep this layer at zero real
-API calls. `src/llm.py` also has a `GeminiBackend` (model name and API key read
-from the environment) for a later layer that will call Gemini for real.
+Gemini, through `google-genai`. The model name is read from `GEMINI_MODEL`, with
+`gemini-2.0-flash` as the default in `src/llm.py`. No test or demo calls it.
 
-## AI assistance used
-This repo (synthetic data generator, database tool, simulator, RAG, document
-writers, docs_kb, the Planner/Analyst/Critic agents, the LangGraph loop,
-diagnosis and fault injection, and all tests) was written by Claude
-(Anthropic, Claude Sonnet models, including Claude Sonnet 5.5), acting as a coding agent under human direction,
-across several automated sessions. No other AI assistance was used.
+## Data
+All data and documents are synthetic. The sales data comes from
+`data/make_data.py`.

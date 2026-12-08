@@ -1,10 +1,11 @@
-"""Critic: checks a proposed plan without ever seeing the Analyst's
-reasoning, evidence summaries or messages.
+"""Critic: checks a proposed plan and records its verdict without ever
+seeing the Analyst's reasoning, evidence summaries or messages.
 
 First, plain code checks (the final authority on numbers and policy):
 every promo is recomputed and tested against the retrieved rules and
 the user's constraints. Only if all pass, one model call (tag
 "critic.judge") judges whether the plan fits the user's stated goal.
+That call sees the goal, the retrieved rules and the recomputed numbers.
 That call can reject a plan; it can never approve one that failed a
 code check, because it is not made at all in that case.
 """
@@ -17,6 +18,15 @@ from src.tools.simulator import simulate_promo
 
 MAX_REJECTIONS = 3
 TOLERANCE_AED = 0.5
+
+
+def recompute(promo, rules):
+    """The promo's numbers, worked out again from its inputs."""
+    real = simulate_promo(
+        promo["product"], promo["retailer"], promo["discount_depth"], promo["weeks"], promo["display"],
+        max_discount=analyst.ceiling(rules),
+    )
+    return dict(real, start_date=promo.get("start_date"))
 
 
 def code_check(plan, constraints, rules):
@@ -37,9 +47,7 @@ def code_check(plan, constraints, rules):
             return f"{name}: this retailer is not available"
         if p["discount_depth"] > max_discount + 1e-9:
             return f"{name}: discount {p['discount_depth']:.0%} exceeds the policy ceiling of {max_discount:.0%}"
-        real = simulate_promo(
-            p["product"], p["retailer"], p["discount_depth"], p["weeks"], p["display"], max_discount=max_discount,
-        )
+        real = recompute(p, rules)
         for key in ("incremental_profit_aed", "promo_spend_aed", "gross_margin_pct"):
             if abs(real[key] - p[key]) > TOLERANCE_AED:
                 return f"{name}: recomputed {key}={real[key]} does not match the proposed {p[key]}"
@@ -51,8 +59,11 @@ def code_check(plan, constraints, rules):
     return None
 
 
-def judge_goal_fit(user_message, goal, constraints, plan):
-    context = {"user_message": user_message, "goal": goal, "constraints": constraints, "plan": plan}
+def judge_goal_fit(user_message, goal, constraints, rules, plan):
+    context = {
+        "user_message": user_message, "goal": goal, "constraints": constraints, "rules": rules,
+        "recomputed_promos": [recompute(p, rules) for p in plan["promos"]],
+    }
     prompt = (
         "You are the Critic. Judge only whether this plan fits what the user asked for. "
         "Numbers and policy have already been checked by code.\n"
@@ -68,7 +79,7 @@ def review(plan, constraints, rules, goal, user_message):
     if problem:
         return {"approved": False, "code_failed": True, "reason": problem}
     try:
-        judgement = judge_goal_fit(user_message, goal, constraints, plan)
+        judgement = judge_goal_fit(user_message, goal, constraints, rules, plan)
     except llm.LLMError as exc:
         return {"approved": False, "code_failed": False, "reason": f"goal-fit check unavailable: {exc}"}
     return {"approved": judgement.fits_goal, "code_failed": False, "reason": judgement.reason}
