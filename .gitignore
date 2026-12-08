@@ -5,3 +5,5 @@ logs/
 __pycache__/
 *.pyc
 .pytest_cache/
+data/promo.db
+data/truth.json
