@@ -56,7 +56,7 @@ def diagnose(error, context=None):
         return Diagnosis(
             CONFLICT,
             "retrieved sources disagree on a rule",
-            {"sources": context["conflicting_sources"]},
+            {"sources": context["conflicting_sources"], "origin_task_id": context.get("origin_task_id")},
         )
     if context.get("infeasible_report"):
         return Diagnosis(

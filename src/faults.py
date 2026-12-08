@@ -35,9 +35,13 @@ class FaultInjector:
         self.drop = drop
         self.new_budget_aed = new_budget_aed
         self._crash_used = False
+        self._budget_cut = False
 
     def cut_budget(self, budget_aed):
-        if self.fault == CUT_BUDGET:
+        """Fires at most once per run: a real mid-run cut happens a single
+        time, not on every later visit to the node that calls this."""
+        if self.fault == CUT_BUDGET and not self._budget_cut:
+            self._budget_cut = True
             return min(budget_aed, self.new_budget_aed)
         return budget_aed
 

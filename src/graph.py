@@ -44,7 +44,7 @@ def next_actionable_task(tasks):
     for t in tasks:
         if t["status"] != "pending":
             continue
-        if all(by_id[d]["status"] == "done" for d in t["depends_on"]):
+        if all(by_id[d]["status"] in ("done", "dropped") for d in t["depends_on"]):
             return t
     return None
 
@@ -120,21 +120,24 @@ def build_graph_node(state):
 
 
 def _apply_diagnosis(state, task, diagnosis, failed_tool=None):
-    """TOOL_FAULT resets the *same* task to pending and lets the Analyst
-    choose again (the mock or model may pick a different tool the
-    second time -- that is what "falls back" means here). Resetting
-    the same task id, rather than adding a new one, keeps any task
-    that depends on it correct without extra bookkeeping. Every other
-    category adds a new task via planner.revise()."""
+    """TOOL_FAULT's first failure resets the *same* task to pending and
+    lets the Analyst choose again (the mock or model may pick a
+    different tool the second time -- that is the "retry"). A second
+    failure of the same tool is the "fallback": the task is marked
+    "dropped" instead of retried again, so next_actionable_task treats
+    its dependents as unblocked and the run proceeds without that
+    evidence, rather than retrying forever. Every other category adds
+    a new task via planner.revise()."""
     old_tasks = state["tasks"]
     tool_failures = dict(state["tool_failures"])
     tasks = [dict(t) for t in old_tasks]
 
     if diagnosis.category == diagnose.TOOL_FAULT:
         tool_failures[failed_tool] = tool_failures.get(failed_tool, 0) + 1
+        new_status = "pending" if diagnosis.detail.get("action") == "retry" else "dropped"
         for t in tasks:
             if t["id"] == task["id"]:
-                t["status"] = "pending"
+                t["status"] = new_status
     else:
         for t in tasks:
             if t["id"] == task["id"]:
@@ -153,9 +156,8 @@ def _apply_diagnosis(state, task, diagnosis, failed_tool=None):
     }
 
 
-def analyst_step(state):
+def analyst_step(state, faults):
     task = next_actionable_task(state["tasks"])
-    faults = state.get("faults") or FaultInjector()
 
     try:
         choice = analyst.choose_tool(task["description"], state["goal"], state["constraints"])
@@ -174,7 +176,10 @@ def analyst_step(state):
     if choice.tool == "rag" and result != "not found":
         conflicts = analyst.conflicting_sources(result)
         if conflicts:
-            d = diagnose.diagnose(RuntimeError("conflicting sources"), {"conflicting_sources": conflicts})
+            d = diagnose.diagnose(
+                RuntimeError("conflicting sources"),
+                {"conflicting_sources": conflicts, "origin_task_id": task["id"]},
+            )
             return _apply_diagnosis(state, task, d)
 
     if choice.tool == "optimiser" and not result["feasible"]:
@@ -217,13 +222,51 @@ def planner_step(state):
         return _handle_conflict(state, task)
     if task["id"].startswith("relax_"):
         return _handle_relax(state, task)
+    if task["id"].startswith("ask_"):
+        return _handle_ask(state, task)
+    if task["id"].startswith("replan_"):
+        return _handle_replan(state, task)
     raise ValueError(f"planner_step cannot handle task {task['id']!r}")
 
 
+def _handle_ask(state, task):
+    missing = task.get("payload", {}).get("missing_fields", [])
+    answers = interrupt({"type": "missing_info", "missing_fields": missing, "task_id": task["id"]})
+    constraints = dict(state["constraints"])
+    constraints.update(answers)
+    tasks = _mark(state["tasks"], task["id"], "done")
+    entry = trace_entry("user", "answer_missing", state["plan_version"], reason=f"user supplied {list(answers)} mid-run")
+    return {"constraints": constraints, "tasks": tasks, "trace": state["trace"] + [entry]}
+
+
+def _handle_replan(state, task):
+    """PLAN_FAULT: rebuild the task skeleton from the goal and current
+    constraints, keeping every task already done or dropped and adding
+    only the ids that skeleton introduces that are not already present."""
+    old_tasks = _mark(state["tasks"], task["id"], "done")
+    existing_ids = {t["id"] for t in old_tasks}
+    fresh = planner.build_task_graph(state["constraints"])
+    new_tasks = old_tasks + [t for t in fresh if t["id"] not in existing_ids]
+    plan_version = state["plan_version"] + 1
+    entry = trace_entry(
+        "planner", "rebuild_task_graph", plan_version,
+        reason=task.get("payload", {}).get("reason", "rebuilding after an unclassified error"),
+        diff=diff_tasks(old_tasks, new_tasks),
+    )
+    return {"tasks": new_tasks, "plan_version": plan_version, "trace": state["trace"] + [entry]}
+
+
 def _handle_conflict(state, task):
-    sources = task.get("payload", {}).get("sources", [])
+    payload = task.get("payload", {})
+    sources = payload.get("sources", [])
     decision = interrupt({"type": "conflict", "sources": sources, "task_id": task["id"]})
     tasks = _mark(state["tasks"], task["id"], "done")
+    origin = payload.get("origin_task_id")
+    if origin:
+        # the original evidence-gathering task failed on the conflict;
+        # the user's resolution stands in for it, so its dependents
+        # (e.g. t3_optimise) are unblocked without redoing that lookup.
+        tasks = _mark(tasks, origin, "dropped")
     entry = trace_entry("user", "resolve_conflict", state["plan_version"], reason=f"user resolved conflict: {decision}")
     return {
         "tasks": tasks, "trace": state["trace"] + [entry],
@@ -353,8 +396,7 @@ def escalate_node(state):
 # ---------- human approval (approve writes the files) ----------
 
 
-def human_approval_node(state):
-    faults = state.get("faults") or FaultInjector()
+def human_approval_node(state, faults):
     constraints = dict(state["constraints"])
     old_budget = constraints.get("budget_aed")
     new_budget = faults.cut_budget(old_budget)
@@ -433,16 +475,24 @@ def _ask_approval(state, constraints, extra_trace):
 # ---------- wiring ----------
 
 
-def build_graph():
+def build_graph(faults=None):
+    """`faults` (a src.faults.FaultInjector) is bound here as a plain
+    Python closure, not stored in AgentState: it is a live object with
+    mutating internal flags (has this tool already crashed once?),
+    which the checkpointer cannot serialize. Everything that actually
+    needs to survive a resume -- which tool failed, what was cut --
+    is written into the trace and other plain-data state fields
+    instead."""
+    faults = faults or FaultInjector()
     g = StateGraph(AgentState)
     g.add_node("extract", extract_node)
     g.add_node("ask_missing", ask_missing_node)
     g.add_node("build_graph", build_graph_node)
-    g.add_node("analyst_step", analyst_step)
+    g.add_node("analyst_step", lambda state: analyst_step(state, faults))
     g.add_node("planner_step", planner_step)
     g.add_node("critic_step", critic_step)
     g.add_node("escalate", escalate_node)
-    g.add_node("human_approval", human_approval_node)
+    g.add_node("human_approval", lambda state: human_approval_node(state, faults))
 
     g.set_entry_point("extract")
     g.add_conditional_edges("extract", route_after_extract, {"ask_missing": "ask_missing", "build_graph": "build_graph"})

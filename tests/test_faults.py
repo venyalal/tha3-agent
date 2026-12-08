@@ -17,6 +17,12 @@ def test_cut_budget_lowers_but_never_raises():
     assert f.cut_budget(10) == 10  # never raises the budget back up
 
 
+def test_cut_budget_fires_only_once():
+    f = FaultInjector(fault="cut_budget", new_budget_aed=50.0)
+    assert f.cut_budget(1000) == 50.0
+    assert f.cut_budget(1000) == 1000  # second visit to the node: no second cut
+
+
 def test_crash_tool_once_then_clean():
     f = FaultInjector(fault="crash_tool_once", crash_tool="simulator")
     with pytest.raises(RuntimeError):

@@ -73,20 +73,27 @@ def run_tool(choice: AnalystChoice, faults):
 
 
 def conflicting_sources(hits):
-    """Pure code, no LLM: if two retrieved sections state a different
-    numeric rule value for what looks like the same question (e.g. a
-    60% and an 80% discount ceiling), return them as a conflict list.
-    Otherwise return []. Used after a "rag" tool call to decide whether
-    to diagnose CONFLICT."""
+    """Pure code, no LLM: group retrieved sections by their exact
+    section title (a genuine override document restates the same
+    numbered section, e.g. "2. Maximum discount depth", with a
+    different number) and, within one such group, if two sources state
+    a different numeric value, return that group as a conflict.
+    Comparing within a section title rather than across the whole
+    top-k avoids a false conflict between two merely different rules
+    that happen to both mention a percentage. Used after a "rag" tool
+    call to decide whether to diagnose CONFLICT."""
     if not isinstance(hits, list):
         return []
-    found = []
+    by_section = {}
     for h in hits:
         m = re.search(r"(\d+(?:\.\d+)?)\s*%", h["text"])
         if m:
-            found.append({"doc": h["doc"], "section": h["section"], "value_pct": float(m.group(1))})
-    if len({f["value_pct"] for f in found}) > 1:
-        return found
+            by_section.setdefault(h["section"], []).append(
+                {"doc": h["doc"], "section": h["section"], "value_pct": float(m.group(1))}
+            )
+    for section_hits in by_section.values():
+        if len({f["value_pct"] for f in section_hits}) > 1:
+            return section_hits
     return []
 
 

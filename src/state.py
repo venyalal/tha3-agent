@@ -11,7 +11,7 @@ must pass before it is accepted; it is a plain depth-first search, no
 LLM involved.
 """
 
-from typing import Any, Optional, TypedDict
+from typing import Optional, TypedDict
 
 
 class CyclicGraphError(Exception):
@@ -70,10 +70,9 @@ class AgentState(TypedDict, total=False):
     user_message: str
     done: bool
     out_dir: str
-    faults: Any
 
 
-def new_state(user_message, out_dir=".", faults=None):
+def new_state(user_message, out_dir="."):
     return {
         "user_message": user_message,
         "goal": "",
@@ -89,7 +88,6 @@ def new_state(user_message, out_dir=".", faults=None):
         "tool_failures": {},
         "done": False,
         "out_dir": out_dir,
-        "faults": faults,
     }
 
 
