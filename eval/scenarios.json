@@ -1,0 +1,61 @@
+[
+ {"id": "normal_1", "type": "normal",
+  "message": "Plan a promo for Cocoa Dune Milk Classic 100g at Sahara Mart. Budget 8000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Milk Classic 100g"], "retailers": ["Sahara Mart"], "budget_aed": 8000, "margin_floor_pct": null, "start_date": "2027-04-05"}},
+
+ {"id": "normal_2", "type": "normal",
+  "message": "Find the best promos for Cocoa Dune Milk Classic 100g and Cocoa Dune Date & Almond Box 250g at Oasis Grocer and Qwikstop. Budget 12000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Milk Classic 100g", "Cocoa Dune Date & Almond Box 250g"], "retailers": ["Oasis Grocer", "Qwikstop"], "budget_aed": 12000, "margin_floor_pct": null, "start_date": "2027-04-05"}},
+
+ {"id": "normal_3", "type": "normal",
+  "message": "Plan a promo for Cocoa Dune Hazelnut 100g at Qwikstop or Oasis Grocer. Budget 3000 AED, gross margin at least 30%, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Hazelnut 100g"], "retailers": ["Qwikstop", "Oasis Grocer"], "budget_aed": 3000, "margin_floor_pct": 30, "start_date": "2027-04-05"}},
+
+ {"id": "missing_1", "type": "missing_info",
+  "message": "Plan a promo for Cocoa Dune Dark 70% 100g at Oasis Grocer, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Dark 70% 100g"], "retailers": ["Oasis Grocer"], "budget_aed": 5000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "missing": ["budget_aed"]},
+
+ {"id": "missing_2", "type": "missing_info",
+  "message": "Plan a promo for Cocoa Dune Date & Almond Box 250g at Sahara Mart and Qwikstop. Budget 10000 AED.",
+  "facts": {"products": ["Cocoa Dune Date & Almond Box 250g"], "retailers": ["Sahara Mart", "Qwikstop"], "budget_aed": 10000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "missing": ["start_date"]},
+
+ {"id": "change_budget", "type": "change",
+  "message": "Find the best promos for Cocoa Dune Milk Classic 100g and Cocoa Dune Date & Almond Box 250g at Oasis Grocer and Qwikstop. Budget 12000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Milk Classic 100g", "Cocoa Dune Date & Almond Box 250g"], "retailers": ["Oasis Grocer", "Qwikstop"], "budget_aed": 12000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "change": {"text": "Before I approve: the budget has been cut to 4000 AED in total.", "fields": {"budget_aed": 4000}}},
+
+ {"id": "change_retailer", "type": "change",
+  "message": "Find the best promos for Cocoa Dune Date & Almond Box 250g at Sahara Mart and Qwikstop. Budget 10000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Date & Almond Box 250g"], "retailers": ["Sahara Mart", "Qwikstop"], "budget_aed": 10000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "change": {"text": "Before I approve: Qwikstop is no longer available. Do not use it.", "fields": {"unavailable_retailers": ["Qwikstop"]}}},
+
+ {"id": "crash_once", "type": "tool_crash",
+  "message": "Find the best promos for Cocoa Dune Hazelnut 100g and Cocoa Dune Dark 70% 100g at Oasis Grocer and Sahara Mart. Budget 9000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Hazelnut 100g", "Cocoa Dune Dark 70% 100g"], "retailers": ["Oasis Grocer", "Sahara Mart"], "budget_aed": 9000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "crash": {"tools": ["simulator", "compare", "optimiser"], "mode": "once"}},
+
+ {"id": "crash_always", "type": "tool_crash",
+  "message": "Plan a promo for Cocoa Dune Milk Classic 100g at Oasis Grocer. Budget 6000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Milk Classic 100g"], "retailers": ["Oasis Grocer"], "budget_aed": 6000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "crash": {"tools": ["rag"], "mode": "always"}},
+
+ {"id": "conflict_discount", "type": "conflict",
+  "message": "Plan a promo for Cocoa Dune Milk Classic 100g at Sahara Mart and Qwikstop. Budget 7000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Milk Classic 100g"], "retailers": ["Sahara Mart", "Qwikstop"], "budget_aed": 7000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "conflict": {"folder": "eval/docs_conflict_discount", "rule": "max_discount_pct",
+   "sources": [{"doc": "Discount Limits", "value": 60}, {"doc": "Discount Limits (Regional Update)", "value": 40}],
+   "user_chooses": "Discount Limits (Regional Update)"}},
+
+ {"id": "conflict_margin", "type": "conflict",
+  "message": "Plan a promo for Cocoa Dune Dark 70% 100g at Qwikstop. Budget 4000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Dark 70% 100g"], "retailers": ["Qwikstop"], "budget_aed": 4000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "conflict": {"folder": "eval/docs_conflict_margin", "rule": "margin_floor_pct",
+   "sources": [{"doc": "Margin Floor", "value": 25}, {"doc": "Margin Floor (Regional Update)", "value": 30}],
+   "user_chooses": "Margin Floor (Regional Update)"}},
+
+ {"id": "impossible", "type": "impossible",
+  "message": "Plan a promo for Cocoa Dune Milk Classic 100g at Oasis Grocer. Budget 6000 AED, gross margin at least 70%, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Milk Classic 100g"], "retailers": ["Oasis Grocer"], "budget_aed": 6000, "margin_floor_pct": 70, "start_date": "2027-04-05"}}
+]
