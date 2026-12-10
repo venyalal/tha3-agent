@@ -7,8 +7,8 @@ __pycache__/
 .pytest_cache/
 data/promo.db
 data/truth.json
-eval/real/calls.json.lock
-eval/real/calls.json.pace
+eval/real*/calls.json.lock
+eval/real*/calls.json.pace
 # raw mock outputs (real ones are kept)
 eval/mock/runs/
 eval/mock/calls.json

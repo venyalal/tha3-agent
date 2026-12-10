@@ -142,13 +142,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--real", action="store_true", help="call Gemini (up to 500 calls in total)")
     parser.add_argument("--system", choices=list(SYSTEMS), help="run one system only")
+    parser.add_argument("--out", default="real", help="folder under eval/ for a real run")
     args = parser.parse_args()
     if args.real:
         from dotenv import load_dotenv
 
         load_dotenv()
         gemini = llm.GeminiBackend()
-        out_dir, label, interval = os.path.join(HERE, "real"), gemini.model, CALL_INTERVAL
+        out_dir, label, interval = os.path.join(HERE, args.out), gemini.model, CALL_INTERVAL
         make_backend = lambda scenario, system: gemini
     else:
         out_dir, label, interval = os.path.join(HERE, "mock"), "mock", 0.0
