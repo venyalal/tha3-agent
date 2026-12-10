@@ -132,7 +132,7 @@ Code:
 
 ## Models used
 Gemini, through `google-genai`. The model name is read from `GEMINI_MODEL`, with
-`gemini-2.0-flash` as the default in `src/llm.py`. No test or demo calls it.
+`gemini-3.5-flash-lite` as the default in `src/llm.py`. The tests never call it.
 
 ## Data
 All data and documents are synthetic. The sales data comes from

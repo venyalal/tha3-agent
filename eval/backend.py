@@ -1,7 +1,9 @@
 """Wraps a model backend for the evaluation: a hard cap on total calls
-counted on disk, free-tier waiting, a clean stop, and every raw output
+counted on disk (locked, so parallel processes share one
+cap), waiting between calls, a clean stop, and every raw output
 saved."""
 
+import fcntl
 import json
 import os
 import time
@@ -9,7 +11,7 @@ import time
 from src import llm
 
 TOTAL_CAP = 500
-BACKOFF_SECONDS = [15, 30, 60, 120]
+BACKOFF_SECONDS = [5, 10, 20, 40, 60, 120, 120, 120]
 TRANSIENT = ["500", "502", "503", "504", "unavailable", "internal", "deadline", "timeout", "timed out", "connection"]
 
 
@@ -52,7 +54,7 @@ class CountedBackend:
     def generate(self, prompt, tag):
         for wait in BACKOFF_SECONDS + [None]:
             self._count()
-            self.sleep(self.min_interval)
+            self._pace()
             try:
                 reply = self.inner.generate(prompt, tag)
             except llm.RateLimitError as exc:
@@ -78,11 +80,24 @@ class CountedBackend:
         self.sleep(seconds)
 
     def _count(self):
-        used = calls_used(self.ledger_path)
-        if used >= self.cap:
-            raise StopRun(f"total cap of {self.cap} calls reached")
-        write_json(self.ledger_path, {"total": used + 1})
+        os.makedirs(os.path.dirname(self.ledger_path), exist_ok=True)
+        with open(self.ledger_path + ".lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # released when the file closes
+            used = calls_used(self.ledger_path)
+            if used >= self.cap:
+                raise StopRun(f"total cap of {self.cap} calls reached")
+            write_json(self.ledger_path, {"total": used + 1})
         self.attempts += 1
+
+    def _pace(self):
+        """Keep min_interval between call starts, across all processes."""
+        with open(self.ledger_path + ".pace", "a+") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            f.seek(0)
+            last = float(f.read() or 0)
+            self.sleep(max(0.0, min(self.min_interval, last + self.min_interval - time.time())))
+            f.truncate(0)
+            f.write(str(time.time()))
 
     def _save(self, tag, prompt, **result):
         os.makedirs(os.path.dirname(self.raw_path), exist_ok=True)

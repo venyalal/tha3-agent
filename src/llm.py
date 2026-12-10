@@ -52,7 +52,7 @@ class GeminiBackend:
     def __init__(self, api_key=None, model=None):
         import google.genai as genai
 
-        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self.client = genai.Client(api_key=api_key or os.environ["GEMINI_API_KEY"])
 
     def generate(self, prompt, tag):

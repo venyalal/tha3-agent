@@ -3,7 +3,7 @@
 import pytest
 
 from eval import pass_rule, runner
-from eval.backend import CountedBackend, StopRun, calls_used
+from eval.backend import BACKOFF_SECONDS, CountedBackend, StopRun, calls_used
 from eval.mock_model import CITATIONS, MockModel
 from src import llm
 from src.tools.optimiser import optimise
@@ -129,10 +129,10 @@ def test_cap_counts_retries_and_survives_restart(tmp_path):
 
 
 def test_backoff_then_clean_stop(tmp_path):
-    backend, waits = counted(tmp_path, [llm.RateLimitError("429")] * 5)
+    backend, waits = counted(tmp_path, [llm.RateLimitError("429")] * 9)
     with pytest.raises(StopRun, match="still failing"):
         backend.generate("p", "t")
-    assert [w for w in waits if w] == [15, 30, 60, 120]
+    assert [w for w in waits if w] == BACKOFF_SECONDS
 
 
 def test_daily_limit_stops_at_once(tmp_path):

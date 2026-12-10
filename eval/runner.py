@@ -3,6 +3,9 @@
   python -m eval.runner           mock dry run, results in eval/mock/
   python -m eval.runner --real    real Gemini run, results in eval/real/
 
+  python -m eval.runner --real --system full    one system only, so the four
+                                                can run in parallel
+
 Run the same command again after a stop: finished runs are skipped and the
 call count carries on from calls.json.
 """
@@ -23,7 +26,7 @@ from src import llm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUN_CAP = 25
-FREE_TIER_INTERVAL = 6.0  # seconds between real calls
+CALL_INTERVAL = 5.0  # seconds between real calls, all processes together (free tier: about 15 a minute)
 
 
 def load_scenarios():
@@ -95,9 +98,10 @@ def run_all(out_dir, make_backend, label, scenarios=None, systems=None, cap=TOTA
             result["model"] = label
             write_json(done, result)
             results.append(result)
-    write_json(os.path.join(out_dir, "results.json"), results)
-    with open(os.path.join(out_dir, "summary.md"), "w") as f:
-        f.write(summary(results, label, calls_used(ledger)))
+    if systems is None:  # a one-system process would overwrite the others
+        write_json(os.path.join(out_dir, "results.json"), results)
+        with open(os.path.join(out_dir, "summary.md"), "w") as f:
+            f.write(summary(results, label, calls_used(ledger)))
     return results, stopped
 
 
@@ -137,18 +141,20 @@ def summary(results, label, total_calls):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--real", action="store_true", help="call Gemini (up to 500 calls in total)")
+    parser.add_argument("--system", choices=list(SYSTEMS), help="run one system only")
     args = parser.parse_args()
     if args.real:
         from dotenv import load_dotenv
 
         load_dotenv()
         gemini = llm.GeminiBackend()
-        out_dir, label, interval = os.path.join(HERE, "real"), gemini.model, FREE_TIER_INTERVAL
+        out_dir, label, interval = os.path.join(HERE, "real"), gemini.model, CALL_INTERVAL
         make_backend = lambda scenario, system: gemini
     else:
         out_dir, label, interval = os.path.join(HERE, "mock"), "mock", 0.0
         make_backend = MockModel
-    results, stopped = run_all(out_dir, make_backend, label, interval=interval)
+    results, stopped = run_all(out_dir, make_backend, label, interval=interval,
+                               systems=[args.system] if args.system else None)
     print(f"{len(results)} runs finished, results in {out_dir}")
     if stopped:
         print(f"stopped: {stopped}\nRun the same command again to continue.")
