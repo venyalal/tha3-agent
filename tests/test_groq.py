@@ -100,6 +100,11 @@ def test_json_validate_failed_is_an_ordinary_bad_reply(generation):
     assert groq.generate("hi", "t") == (generation or "")
 
 
+def test_tool_call_attempt_is_an_ordinary_bad_reply():
+    groq, _, _ = backend(failed(400, message="Tool choice is none, but model called a tool"))
+    assert groq.generate("hi", "t") == ""
+
+
 def test_bad_reply_fails_schema_validation():
     class Reply(pydantic.BaseModel):
         ok: bool
