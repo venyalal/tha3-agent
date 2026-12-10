@@ -67,7 +67,7 @@ def run1_notes(model):
 
 
 def summary(results, total_calls, notes=None):
-    names = list(systems.SYSTEMS)
+    names = [s for s in systems.SYSTEMS if any(r["system"] == s for r in results)]
     by = {s: [r for r in results if r["system"] == s] for s in names}
     lines = [
         f"# Evaluation results: {results[0]['model']}", "",

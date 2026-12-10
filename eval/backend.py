@@ -100,6 +100,8 @@ class CountedBackend:
             f.write(str(time.time()))
 
     def _save(self, tag, prompt, **result):
+        if getattr(self.inner, "last_model", None):  # a backend that can fall back says who answered
+            result["model"] = self.inner.last_model
         os.makedirs(os.path.dirname(self.raw_path), exist_ok=True)
         with open(self.raw_path, "a") as f:
             f.write(json.dumps(dict({"tag": tag, "prompt": prompt}, **result), default=str) + "\n")

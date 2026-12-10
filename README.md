@@ -70,7 +70,7 @@ call count carries on. Mock results only show that the harness runs.
 - `src/llm.py`, `src/schemas.py`, `src/state.py`: model backends, reply
   schemas and shared state.
 - `src/run.py`: the command line demo.
-- `src/rag.py`: BM25 and TF-IDF retrieval over `docs_kb/`.
+- `src/rag.py`: BM25 and dense retrieval (fused by reciprocal rank) over `docs_kb/`.
 - `src/tools/`: read-only database query, promo simulator, optimiser, and
   calendar and document writers.
 - `data/make_data.py`: generates `data/promo.db` and `data/truth.json`. The
@@ -121,7 +121,10 @@ Code:
 - `python-dotenv`: loads the API key when Gemini is chosen.
 - `numpy`: synthetic data, regression and Monte Carlo draws.
 - `pandas`: SQL query results.
-- `scikit-learn`: TF-IDF for retrieval.
+- `scikit-learn`: TF-IDF, used by the not-found check.
+- `fastembed`: dense embeddings for retrieval.
+- `httpx`: calls to Groq.
+- `matplotlib`: the real-data figure.
 - `rank-bm25`: BM25 for retrieval.
 - `python-docx`: the `.docx` plan.
 - `icalendar`: the `.ics` calendar.
@@ -131,8 +134,19 @@ Code:
 `plotly` is in `requirements.txt` but is not used.
 
 ## Models used
-Gemini, through `google-genai`. The model name is read from `GEMINI_MODEL`, with
-`gemini-3.5-flash-lite` as the default in `src/llm.py`. The tests never call it.
+- Gemini, through `google-genai` (runs 1 to 3 used `gemini-3.5-flash-lite`).
+  The model name is read from `GEMINI_MODEL`.
+- With `LLM_PROVIDER=groq`: `openai/gpt-oss-120b` on Groq, falling back to
+  `openai/gpt-oss-20b` when rate limited.
+- `BAAI/bge-small-en-v1.5`, run locally on CPU through `fastembed`, for retrieval.
+
+The tests call none of them over the network.
+
+## Real data check
+`realdata/` fits the log-log demand model to the cookies category of Dominick's
+Finer Foods scanner data (James M. Kilts Center for Marketing, University of
+Chicago Booth School of Business; academic research use only). The raw data is
+not in this repository. The planner itself uses only synthetic data.
 
 ## Data
 All data and documents are synthetic. The sales data comes from

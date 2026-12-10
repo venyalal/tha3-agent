@@ -12,3 +12,6 @@ eval/real*/calls.json.pace
 # raw mock outputs (real ones are kept)
 eval/mock/runs/
 eval/mock/calls.json
+eval/real*/calls.json.tmp
+.venv
+.claude/worktrees/
