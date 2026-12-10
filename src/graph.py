@@ -8,14 +8,21 @@ route() picks the next node from the state, never from a task id:
       review -> critic     ask_user -> ask     finalise -> finalise
 
 Guardrails in code, which no model reply can skip:
-  - rules must be retrieved, and checked for conflicts, before an optimise
-    task or a review (missing -> code adds a retrieve task);
+  - rules must be retrieved, and checked for conflicts, before the optimiser
+    runs (whatever the task's kind) and before a review (missing -> code
+    adds a retrieve task);
+  - when no task can run, the Planner is asked once; after that, code adds
+    the missing steps itself, at most MAX_CODE_ADDITIONS times;
   - an infeasible optimiser result is always shown to the user, with the
     smallest relaxation;
   - finalise needs a review that approved exactly this plan (missing ->
     code adds a review task), and the code checks are run again;
   - files are written only in the human node, on "approve";
   - the model call cap lives in src.llm.
+
+build_graph(no_critic=True) is an ablation for evaluation only: reviews
+pass without the Critic, but rules are still required before optimising
+and before finalise.
 
 Only the human node calls interrupt(), and it does so before any side
 effect, so LangGraph replaying it on resume is safe.
@@ -43,6 +50,7 @@ MARGIN_FLOOR_DEFAULT = 25.0
 # section title (without its number) -> rule it states
 RULE_SECTIONS = {"Maximum discount depth": "max_discount_pct", "Floor definition": "margin_floor_pct"}
 RULE_QUESTIONS = ["What is the maximum discount depth allowed?", "What is the gross margin floor?"]
+MAX_CODE_ADDITIONS = 3
 BAD_CALL = (InvalidSimulatorInput, QueryNotAllowed, KeyError, TypeError, ValueError)
 
 
@@ -160,11 +168,41 @@ def plan_node(state):
 
 
 def stuck_node(state):
-    """No task can run. Ask the Planner once; if it changes nothing, stop."""
-    last = [e for e in state["trace"] if e["agent"] == "planner"][-1]
-    if (last["reason"] or "").startswith("[no runnable task]"):
-        return _stop(state, "no task can run and the Planner did not change the list")
-    return {"trigger": "no runnable task"}
+    """No task can run. Ask the Planner, once per run; after that, code
+    adds what is missing."""
+    asked = any((e["reason"] or "").startswith("[no runnable task]") for e in state["trace"])
+    return _add_missing_tasks(state) if asked else {"trigger": "no runnable task"}
+
+
+def _missing_kinds(state):
+    """The steps still needed to reach an approved plan, in order."""
+    if not state["proposed_plan"]:
+        kinds = ["optimise", "review", "finalise"]
+    elif state["review_ok"] != _plan_key(state["proposed_plan"]):
+        kinds = ["review", "finalise"]
+    else:
+        return ["finalise"]
+    return kinds if _have_rules(state) else ["retrieve"] + kinds
+
+
+def _add_missing_tasks(state):
+    """Drop the blocked tasks and append a chain that can run."""
+    if sum(e["action"] == "add_missing" for e in state["trace"]) >= MAX_CODE_ADDITIONS:
+        problems = [e["reason"] for e in state["trace"] if e["action"] in ("diagnose", "reject", "need_info")]
+        why = problems[-1] if problems else "the tasks did not produce an approved plan"
+        return _stop(state, f"no task can run, even after code added the missing steps "
+                            f"{MAX_CODE_ADDITIONS} times. Last problem: {why}")
+    tasks = [dict(t, status="dropped") if t["status"] == "pending" else dict(t) for t in state["tasks"]]
+    previous = []
+    for kind in _missing_kinds(state):
+        extra = {"code_choice": CODE_CHOICES[kind]} if kind in CODE_CHOICES else {}
+        task = dict(_guard_task(dict(state, tasks=tasks), kind, **extra), depends_on=previous)
+        tasks.append(task)
+        previous = [task["id"]]
+    version = state["plan_version"] + 1
+    entry = trace_entry("guardrail", "add_missing", version, reason="no task could run",
+                        diff=diff_tasks(state["tasks"], tasks))
+    return {"tasks": tasks, "plan_version": version, "trace": _log(state, entry)}
 
 
 # ---------- analyst ----------
@@ -225,7 +263,7 @@ def _read_rules(state, hits):
 
 def analyst_node(state, faults):
     task = next_actionable_task(state["tasks"])
-    if task["kind"] == "optimise":
+    if task["kind"] == "optimise":  # checked early to save a model call
         guard = _require_rules(state, task, "optimising")
         if guard:
             return guard
@@ -240,6 +278,10 @@ def analyst_node(state, faults):
                 "trigger": f"analyst needs information: {text}",
                 "trace": _log(state, _entry(state, "analyst", "need_info", reason=text)),
             }
+        if tool == "optimiser":  # the Analyst may pick it on any kind of task
+            guard = _require_rules(state, task, "optimising")
+            if guard:
+                return guard
         result, citations, used, trace, failures = _run_with_recovery(state, tool, args, faults)
     except (llm.LLMError,) + BAD_CALL as exc:
         d = diagnose.diagnose(exc, {"bad_arguments": True})
@@ -288,6 +330,12 @@ def analyst_node(state, faults):
 
 # ---------- guardrails ----------
 
+# tool calls that code makes itself, with no model call
+CODE_CHOICES = {
+    "retrieve": {"tool": "rag", "arguments": {"questions": RULE_QUESTIONS}},
+    "optimise": {"tool": "optimiser", "arguments": {}},  # bounded_args fills in the constraints
+}
+
 
 def _guard_task(state, kind, **extra):
     number = sum(1 for t in state["tasks"] if t["id"].startswith("guard_")) + 1
@@ -307,15 +355,18 @@ def _add_task_before(state, task, new_task, reason):
     return {"tasks": tasks, "plan_version": version, "trace": _log(state, entry)}
 
 
+def _have_rules(state):
+    return set(RULE_SECTIONS.values()) <= set(state["rules"])
+
+
 def _require_rules(state, task, step):
     """None if both policy rules are known. Rules are only recorded by
     _read_rules, which checks the retrieved sections for conflicts."""
-    if not set(RULE_SECTIONS.values()) - set(state["rules"]):
+    if _have_rules(state):
         return None
-    if any(t.get("code_choice") and t["status"] == "done" for t in state["tasks"]):
+    if any(t.get("code_choice") == CODE_CHOICES["retrieve"] and t["status"] == "done" for t in state["tasks"]):
         return _stop(state, f"the policy rules could not be retrieved, so {step} cannot go ahead")
-    choice = {"tool": "rag", "arguments": {"questions": RULE_QUESTIONS}}
-    return _add_task_before(state, task, _guard_task(state, "retrieve", code_choice=choice),
+    return _add_task_before(state, task, _guard_task(state, "retrieve", code_choice=CODE_CHOICES["retrieve"]),
                             f"rules must be retrieved before {step}")
 
 
@@ -361,6 +412,13 @@ def critic_node(state):
     return update
 
 
+def skip_review_node(state):
+    """Stands in for the Critic when no_critic is set: no checks, no model call."""
+    task = next_actionable_task(state["tasks"])
+    entry = _entry(state, "guardrail", "skip_review", reason="no_critic is set")
+    return {"tasks": _mark(state["tasks"], task["id"], "done"), "trace": _log(state, entry)}
+
+
 # ---------- ask_user and finalise ----------
 
 
@@ -392,19 +450,28 @@ def _mid_run_events(state, faults):
     return constraints, trigger, trace
 
 
-def finalise_node(state, faults):
+def finalise_node(state, faults, no_critic):
     task = next_actionable_task(state["tasks"])
     plan = state["proposed_plan"]
     if not plan:
         return {"tasks": _mark(state["tasks"], task["id"], "failed"), "trigger": "guardrail: there is no proposed plan"}
+    if no_critic:
+        guard = _require_rules(state, task, "finalising")
+        if guard:
+            return guard
     constraints, trigger, trace = _mid_run_events(state, faults)
     if trigger:
         return {"constraints": constraints, "trigger": trigger, "review_ok": "", "proposed_plan": None, "trace": trace}
-    if state["review_ok"] != _plan_key(plan) or critic.code_check(plan, constraints, state["rules"]):
+    if not no_critic and (
+        state["review_ok"] != _plan_key(plan) or critic.code_check(plan, constraints, state["rules"])
+    ):
         update = _add_task_before(state, task, _guard_task(state, "review"),
                                   "an approved review is required before finalise")
         return dict(update, constraints=constraints, trace=trace + update["trace"][-1:])
-    return {"constraints": constraints, "trace": trace, "pending": {"type": "approval", "plan": plan, "task_id": task["id"]}}
+    return {
+        "constraints": constraints, "trace": trace, "review_ok": _plan_key(plan),  # approval checks this
+        "pending": {"type": "approval", "plan": plan, "task_id": task["id"]},
+    }
 
 
 # ---------- human ----------
@@ -539,17 +606,17 @@ def human_node(state):
 # ---------- wiring ----------
 
 
-def build_graph(faults=None):
+def build_graph(faults=None, no_critic=False):
     """`faults` is bound as a closure because it is a live object that
-    the checkpointer cannot save."""
+    the checkpointer cannot save. `no_critic` is for evaluation only."""
     faults = faults or FaultInjector()
     nodes = {
         "extract": extract_node,
         "plan": plan_node,
         "analyst": lambda s: analyst_node(s, faults),
-        "critic": critic_node,
+        "critic": skip_review_node if no_critic else critic_node,
         "ask_user": ask_node,
-        "finalise": lambda s: finalise_node(s, faults),
+        "finalise": lambda s: finalise_node(s, faults, no_critic),
         "human": human_node,
         "stuck": stuck_node,
     }

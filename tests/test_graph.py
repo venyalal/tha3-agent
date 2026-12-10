@@ -9,7 +9,7 @@ from langgraph.types import Command
 
 from src import llm
 from src.faults import FaultInjector
-from src.graph import build_graph
+from src.graph import RULE_QUESTIONS, build_graph
 from src.run import GOALS, ScriptedBackend, answer_interrupt, tasks_for
 from src.state import new_state
 
@@ -40,11 +40,12 @@ def plan(*kinds, prefix="t"):
 
 
 class Run:
-    def __init__(self, tmp_path, model=None, fault=None, goal="portfolio", max_calls=25, **fault_args):
+    def __init__(self, tmp_path, model=None, fault=None, goal="portfolio", max_calls=25, no_critic=False,
+                 **fault_args):
         self.dir = str(tmp_path)
         self.model = model or Model(goal)
         self.llm = llm.configure(self.model, max_calls=max_calls)
-        self.app = build_graph(faults=FaultInjector(fault=fault, **fault_args))
+        self.app = build_graph(faults=FaultInjector(fault=fault, **fault_args), no_critic=no_critic)
         self.config = {"configurable": {"thread_id": str(uuid.uuid4())}}
         self.result = self.app.invoke(new_state(GOALS[goal][0], out_dir=self.dir), config=self.config)
 
@@ -307,3 +308,74 @@ def test_infeasible_is_shown_with_the_smallest_relaxation(tmp_path):
     assert message.startswith("No valid plan exists") and "Smallest relaxation: budget_aed = " in message
     run.answer({"decision": "stop"})
     assert "Smallest relaxation" in run.result["stop_reason"]
+
+
+# ---------- optimiser guard, stuck runs, no_critic ----------
+
+
+def optimiser_choice():
+    return {"tool": "optimiser", "arguments": {}, "reason": "optimise anyway"}
+
+
+def stubborn(*kinds_planned):
+    """A Planner that makes one plan and then always says continue."""
+    def reply(context):
+        if context["trigger"] == "start":
+            return plan(*kinds_planned)
+        return {"decision": "continue", "reason": "no change", "tasks": []}
+    return reply
+
+
+def test_rules_come_first_when_the_optimiser_is_picked_on_another_kind(tmp_path):
+    model = Model(planner_plan=[plan("compare", "review", "finalise")],
+                  analyst_choose=[optimiser_choice(), optimiser_choice()])
+    run = Run(tmp_path, model)
+    assert [e["tool"] for e in run.trace("run_tool")][:2] == ["rag", "optimiser"]
+    assert run.asked["type"] == "approval"
+
+
+@pytest.mark.parametrize("kinds_planned", [("retrieve",), ("query",), ("finalise",), ("retrieve", "optimise")])
+def test_code_adds_the_missing_steps_when_the_planner_will_not(tmp_path, kinds_planned):
+    run = Run(tmp_path, Model(planner_plan=stubborn(*kinds_planned)))
+    assert run.asked["type"] == "approval"
+    assert len(run.trace("add_missing")) == 1
+    assert sum("no runnable task" in p for tag, p in run.model.prompts if tag == "planner.plan") == 1
+    run.finish()
+    assert run.wrote_files()
+
+
+def test_code_replaces_tasks_that_depend_on_a_failed_one(tmp_path):
+    model = Model(planner_plan=stubborn("query", "optimise", "review", "finalise"),
+                  analyst_choose=[{"tool": "nonsense", "arguments": {}, "reason": "bad"}])
+    run = Run(tmp_path, model)
+    assert run.asked["type"] == "approval"
+    assert "dropped" in [t["status"] for t in run.result["tasks"]]
+
+
+def test_code_additions_are_limited_and_the_user_is_told_why(tmp_path, monkeypatch):
+    monkeypatch.setattr("src.graph.CODE_CHOICES", {
+        "retrieve": {"tool": "rag", "arguments": {"questions": RULE_QUESTIONS}},
+        "optimise": {"tool": "nonsense", "arguments": {}},
+    })
+    run = Run(tmp_path, Model(planner_plan=stubborn("retrieve")))
+    assert run.result["done"] and len(run.trace("add_missing")) == 3
+    assert "Last problem" in run.result["stop_reason"] and "nonsense" in run.result["stop_reason"]
+
+
+@pytest.mark.parametrize("kinds_planned", [
+    ("retrieve", "optimise", "review", "finalise"), ("optimise", "finalise"), ("simulate", "finalise"),
+])
+def test_no_critic_skips_the_critic_but_keeps_the_rules(tmp_path, monkeypatch, kinds_planned):
+    def forbidden(*args):
+        raise AssertionError("the Critic ran")
+
+    monkeypatch.setattr("src.critic.review", forbidden)
+    monkeypatch.setattr("src.critic.code_check", forbidden)
+    run = Run(tmp_path, Model(planner_plan=[plan(*kinds_planned)]), no_critic=True)
+    assert run.asked["type"] == "approval"
+    assert run.result["rules"]["max_discount_pct"]["doc"]
+    assert any(e["citations"] for e in run.result["evidence"])
+    run.finish()
+    assert run.wrote_files()
+    assert "critic.judge" not in [tag for tag, _ in run.model.prompts]
+    assert not [e for e in run.result["trace"] if e["agent"] == "critic"]
