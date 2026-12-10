@@ -98,7 +98,10 @@ def citation_error(citation, sections):
     if titles is None or _title(found[0]["section"]) not in titles:
         return f"citation is not about {citation['rule']}: {label}"
     stated = re.search(r"(\d+(?:\.\d+)?)\s*%", found[0]["text"])
-    if not stated or abs(float(stated.group(1)) - citation["value"]) > 1e-6:
+    value = citation["value"]
+    if 0 < value <= 1:  # a fraction: 0.6 states the same value as the document's "60%"
+        value *= 100
+    if not stated or abs(float(stated.group(1)) - value) > 1e-6:
         return f"citation does not support {citation['value']}: {label}"
     return None
 

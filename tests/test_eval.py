@@ -93,6 +93,15 @@ def test_bad_citation_fails(change):
     assert not pass_rule.judge(scenario, record)["passed"]
 
 
+def test_citation_value_may_be_a_fraction():
+    scenario = SCENARIOS["normal_1"]
+    record = good_record(scenario)
+    record["turns"][-1]["citations"] = [dict(c, value=c["value"] / 100) for c in CITATIONS]
+    assert pass_rule.judge(scenario, record)["passed"]
+    record["turns"][-1]["citations"][0]["value"] = 0.55
+    assert not pass_rule.judge(scenario, record)["passed"]
+
+
 def test_plan_without_citations_fails():
     scenario = SCENARIOS["normal_1"]
     record = good_record(scenario)
