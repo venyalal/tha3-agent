@@ -88,7 +88,8 @@ def summary(results, total_calls, notes=None):
               "|---" * (len(names) + 1) + "|"]
     found = {(r["scenario"], r["system"]): r for r in results}
     for scenario in load_scenarios():
-        cells = ["pass" if found[scenario["id"], s]["passed"] else "FAIL" for s in names]
+        cells = [("pass" if found[scenario["id"], s]["passed"] else "FAIL") if (scenario["id"], s) in found
+                 else "not run" for s in names]
         lines.append(f"| {scenario['id']} | " + " | ".join(cells) + " |")
 
     lines += ["", "## Why runs failed", "", "| scenario | system | reasons, rules broken, errors |", "|---|---|---|"]

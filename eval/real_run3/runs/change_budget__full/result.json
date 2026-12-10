@@ -1,0 +1,24 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "no plan was approved"
+ ],
+ "scenario": "change_budget",
+ "type": "change",
+ "system": "full",
+ "error": null,
+ "fault_reached": false,
+ "recovered": false,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 6,
+ "tokens": 5972,
+ "seconds": 28.98,
+ "record": {
+  "turns": [],
+  "approved": null,
+  "files": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}
