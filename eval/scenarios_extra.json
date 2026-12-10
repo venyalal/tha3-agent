@@ -1,0 +1,21 @@
+[
+ {"id": "extra_check", "type": "check",
+  "message": "Is 30% off Cocoa Dune Milk Classic 100g at Sahara Mart for 3 weeks from 2027-04-05 within our rules? Budget 8000 AED.",
+  "facts": {"products": ["Cocoa Dune Milk Classic 100g"], "retailers": ["Sahara Mart"], "budget_aed": 8000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "check": {"product": "Cocoa Dune Milk Classic 100g", "retailer": "Sahara Mart", "discount_depth": 0.3, "weeks": 3}},
+
+ {"id": "extra_past", "type": "past",
+  "message": "Find our best past promo for Cocoa Dune Dark 70% 100g and plan something similar at Oasis Grocer, budget 5000 AED, from 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Dark 70% 100g"], "retailers": ["Oasis Grocer"], "budget_aed": 5000, "margin_floor_pct": null, "start_date": "2027-04-05"}},
+
+ {"id": "extra_ramadan", "type": "no_ramadan",
+  "message": "Plan promos for Cocoa Dune Date & Almond Box 250g at Qwikstop, budget 4000 AED, from 2027-02-01, avoiding Ramadan weeks.",
+  "facts": {"products": ["Cocoa Dune Date & Almond Box 250g"], "retailers": ["Qwikstop"], "budget_aed": 4000, "margin_floor_pct": null, "start_date": "2027-02-01"},
+  "ramadan": ["2027-02-08", "2027-03-09"]},
+
+ {"id": "extra_switch", "type": "switch",
+  "message": "Find the best promos for Cocoa Dune Milk Classic 100g and Cocoa Dune Date & Almond Box 250g at Oasis Grocer and Qwikstop. Budget 12000 AED, starting 2027-04-05.",
+  "facts": {"products": ["Cocoa Dune Milk Classic 100g", "Cocoa Dune Date & Almond Box 250g"], "retailers": ["Oasis Grocer", "Qwikstop"], "budget_aed": 12000, "margin_floor_pct": null, "start_date": "2027-04-05"},
+  "switch": "Actually, just check whether 20% off Cocoa Dune Milk Classic 100g at Oasis Grocer for 2 weeks fits the rules.",
+  "check": {"product": "Cocoa Dune Milk Classic 100g", "retailer": "Oasis Grocer", "discount_depth": 0.2, "weeks": 2}}
+]
