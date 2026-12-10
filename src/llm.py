@@ -44,6 +44,19 @@ class RateLimitError(Exception):
     pass
 
 
+def _unwrap(reply):
+    """gpt-oss sometimes copies the shape of the JSON schema in the prompt and
+    puts the values under "properties". Return the values."""
+    try:
+        data = json.loads(reply)
+    except ValueError:
+        return reply
+    wrapper = {"title", "description", "type", "required", "properties", "$defs"}
+    if isinstance(data, dict) and isinstance(data.get("properties"), dict) and set(data) <= wrapper:
+        return json.dumps(data["properties"])
+    return reply
+
+
 class MockBackend:
     """Replies come from a fixed script per tag, popped in order."""
 
@@ -155,7 +168,7 @@ class GroqBackend:
             raise LLMError(f"Groq HTTP {response.status_code}: {error.get('message')}")
         try:
             data = response.json()
-            reply = data["choices"][0]["message"]["content"] or ""
+            reply = _unwrap(data["choices"][0]["message"]["content"] or "")
         except (ValueError, LookupError, TypeError):
             raise LLMError("Groq HTTP 200: unreadable response body") from None
         self.last_tokens = (data.get("usage") or {}).get("total_tokens")

@@ -110,6 +110,13 @@ def test_unparseable_output_is_an_ordinary_bad_reply():
     assert groq.generate("hi", "t") == ""
 
 
+def test_values_wrapped_like_the_schema_are_unwrapped():
+    wrapped = '{"description": "d", "properties": {"ok": true}}'
+    assert llm._unwrap(wrapped) == '{"ok": true}'
+    for kept in ('{"ok": true}', '{"properties": {}, "ok": true}', "not json"):
+        assert llm._unwrap(kept) == kept
+
+
 def test_bad_reply_fails_schema_validation():
     class Reply(pydantic.BaseModel):
         ok: bool
