@@ -105,6 +105,11 @@ def test_tool_call_attempt_is_an_ordinary_bad_reply():
     assert groq.generate("hi", "t") == ""
 
 
+def test_unparseable_output_is_an_ordinary_bad_reply():
+    groq, _, _ = backend(failed(400, message="Parsing failed. The model generated output that could not be parsed."))
+    assert groq.generate("hi", "t") == ""
+
+
 def test_bad_reply_fails_schema_validation():
     class Reply(pydantic.BaseModel):
         ok: bool

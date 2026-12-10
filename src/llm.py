@@ -143,8 +143,10 @@ class GroqBackend:
     def _read(self, response, model, tag):
         if response.status_code != 200:
             error = self._error(response)
-            bad_reply = (error.get("code") in ("json_validate_failed", "tool_use_failed")
-                         or "model called a tool" in str(error.get("message")))
+            bad_reply = (error.get("code") in ("json_validate_failed", "tool_use_failed", "output_parse_failed")
+                         or "failed_generation" in error
+                         or any(words in str(error.get("message")) for words in
+                                ("model called a tool", "could not be parsed")))
             if response.status_code == 400 and bad_reply:
                 # An ordinary bad reply: let schema validation reject it.
                 self.last_model = model
