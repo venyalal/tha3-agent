@@ -8,8 +8,10 @@ route() picks the next node from the state, never from a task id:
       review -> critic     ask_user -> ask     finalise -> finalise
 
 Guardrails in code, which no model reply can skip:
-  - rules must be retrieved before a review (missing -> code adds a
-    retrieve task);
+  - rules must be retrieved, and checked for conflicts, before an optimise
+    task or a review (missing -> code adds a retrieve task);
+  - an infeasible optimiser result is always shown to the user, with the
+    smallest relaxation;
   - finalise needs a review that approved exactly this plan (missing ->
     code adds a review task), and the code checks are run again;
   - files are written only in the human node, on "approve";
@@ -223,6 +225,10 @@ def _read_rules(state, hits):
 
 def analyst_node(state, faults):
     task = next_actionable_task(state["tasks"])
+    if task["kind"] == "optimise":
+        guard = _require_rules(state, task, "optimising")
+        if guard:
+            return guard
     failed = _mark(state["tasks"], task["id"], "failed")
     try:
         tool, args, reason = _analyst_choice(state, task)
@@ -269,7 +275,7 @@ def analyst_node(state, faults):
         if not result["feasible"]:
             d = diagnose.diagnose(RuntimeError(), {"infeasible_report": result})
             update["tasks"] = failed
-            update["pending"] = {"type": "infeasible", "report": result}
+            update["pending"] = {"type": "infeasible", "report": dict(result, message=_no_plan_message(result))}
             trace.append(_entry(state, "analyst", "diagnose", reason=f"{d.category}: {d.reason}"))
         else:
             update["proposed_plan"] = _make_plan(result["promos"])
@@ -301,17 +307,32 @@ def _add_task_before(state, task, new_task, reason):
     return {"tasks": tasks, "plan_version": version, "trace": _log(state, entry)}
 
 
+def _require_rules(state, task, step):
+    """None if both policy rules are known. Rules are only recorded by
+    _read_rules, which checks the retrieved sections for conflicts."""
+    if not set(RULE_SECTIONS.values()) - set(state["rules"]):
+        return None
+    if any(t.get("code_choice") and t["status"] == "done" for t in state["tasks"]):
+        return _stop(state, f"the policy rules could not be retrieved, so {step} cannot go ahead")
+    choice = {"tool": "rag", "arguments": {"questions": RULE_QUESTIONS}}
+    return _add_task_before(state, task, _guard_task(state, "retrieve", code_choice=choice),
+                            f"rules must be retrieved before {step}")
+
+
+def _no_plan_message(report):
+    relax = report.get("smallest_relaxation")
+    change = f"{relax['field']} = {relax['new_value']}" if relax else "none found"
+    return f"No valid plan exists: {report['reason']}. Smallest relaxation: {change}."
+
+
 # ---------- critic ----------
 
 
 def critic_node(state):
     task = next_actionable_task(state["tasks"])
-    if set(RULE_SECTIONS.values()) - set(state["rules"]):
-        if any(t.get("code_choice") and t["status"] == "done" for t in state["tasks"]):
-            return _stop(state, "the policy rules could not be retrieved, so the plan cannot be reviewed")
-        choice = {"tool": "rag", "arguments": {"questions": RULE_QUESTIONS}}
-        return _add_task_before(state, task, _guard_task(state, "retrieve", code_choice=choice),
-                                "rules must be retrieved before a review")
+    guard = _require_rules(state, task, "a review")
+    if guard:
+        return guard
 
     verdict = critic.review(
         state["proposed_plan"], state["constraints"], state["rules"], state["goal"], state["user_message"],
@@ -446,7 +467,7 @@ def _answer_conflict(state, pending, answer):
 def _answer_infeasible(state, pending, answer):
     relax = pending["report"].get("smallest_relaxation")
     if answer.get("decision") != "accept_relaxation" or not relax:
-        return _stop(state, f"no feasible plan: {pending['report']['reason']}")
+        return _stop(state, f"no feasible plan. {pending['report']['message']}")
     constraints = dict(state["constraints"], **{relax["field"]: relax["new_value"]})
     text = f"{relax['field']} is now {relax['new_value']}"
     return {

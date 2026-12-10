@@ -148,8 +148,8 @@ def test_guardrail_review_before_finalise(tmp_path):
 
 
 def test_guardrail_rules_before_review(tmp_path):
-    run = Run(tmp_path, Model(planner_plan=[plan("optimise", "review", "finalise")]))
-    assert kinds(run.result) == ["optimise", "retrieve", "review", "finalise"]
+    run = Run(tmp_path, Model(planner_plan=[plan("simulate", "review", "finalise")]))
+    assert kinds(run.result) == ["simulate", "retrieve", "review", "finalise"]
     assert run.result["rules"]["max_discount_pct"]["value"] == 60.0
 
 
@@ -272,3 +272,38 @@ def test_infeasible_goal_declined_ends_with_no_plan(tmp_path):
     run = Run(tmp_path, model)
     run.answer({"decision": "decline"})
     assert run.result["done"] and run.result["proposed_plan"] is None and not run.wrote_files()
+
+
+# ---------- guardrails added after run 2 ----------
+
+
+class ExtraDoc(FaultInjector):
+    def rag_extra_folder(self):
+        return os.path.join(os.path.dirname(__file__), "..", "eval", "docs_conflict_discount")
+
+
+def test_rules_are_retrieved_before_optimising(tmp_path):
+    run = Run(tmp_path, Model(planner_plan=[plan("optimise", "review", "finalise")]))
+    steps = [(e["agent"], e["tool"]) for e in run.result["trace"]]
+    assert steps.index(("analyst", "rag")) < steps.index(("analyst", "optimiser"))
+    assert any(e["agent"] == "guardrail" and "before optimising" in e["reason"] for e in run.result["trace"])
+
+
+def test_conflict_is_shown_before_optimising(tmp_path):
+    llm.configure(Model(planner_plan=[plan("optimise", "review", "finalise")]))
+    app = build_graph(faults=ExtraDoc())
+    result = app.invoke(new_state(GOALS["portfolio"][0], out_dir=str(tmp_path)),
+                        config={"configurable": {"thread_id": "extra-doc"}})
+    assert result["__interrupt__"][0].value["type"] == "conflict"
+    assert result["proposed_plan"] is None
+
+
+def test_infeasible_is_shown_with_the_smallest_relaxation(tmp_path):
+    model = Model(planner_plan=[plan("optimise")])
+    model.extraction = dict(model.extraction, budget_aed=1)
+    run = Run(tmp_path, model)
+    assert run.asked["type"] == "infeasible"
+    message = run.asked["report"]["message"]
+    assert message.startswith("No valid plan exists") and "Smallest relaxation: budget_aed = " in message
+    run.answer({"decision": "stop"})
+    assert "Smallest relaxation" in run.result["stop_reason"]
