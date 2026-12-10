@@ -17,7 +17,7 @@ from src import llm
 from src.rag import DEFAULT_KB_FOLDER, NOT_FOUND, build_index, load_sections
 from src.schemas import AnalystChoice
 from src.tool_calls import check_call, check_output
-from src.tools.database import query
+from src.tools.database import SCHEMA, query
 from src.tools.optimiser import optimise
 from src.tools.simulator import MAX_DISCOUNT, simulate_promo
 
@@ -34,6 +34,7 @@ def choose_tool(context):
         "compare {promos: [...]}, optimiser {products, retailers, budget_aed, margin_floor_pct, max_discount}, "
         "or need_info {question} if the Planner must get more information first. "
         "Take the messages from the other agents into account.\n"
+        f"Database tables and columns: {SCHEMA}\n"
         f"Reply with JSON matching {json.dumps(AnalystChoice.model_json_schema())}\n"
         f"CONTEXT: {json.dumps(context, default=str)}"
     )

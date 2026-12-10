@@ -34,6 +34,7 @@ import json
 
 from src import llm, state
 from src.schemas import PlannerExtraction, PlanReply
+from src.tools.database import SCHEMA
 
 OWNERS = {
     "retrieve": "analyst", "query": "analyst", "simulate": "analyst", "optimise": "analyst",
@@ -106,6 +107,8 @@ def decide(context, tasks):
             "Task kinds and tools are listed in the context. 'tasks' must hold every task still to run; "
             "finished tasks are kept for you, and reusing a finished id runs it again. "
             "Use decision 'continue' to leave the remaining list unchanged.\n"
+            f"Each task's owner is fixed by its kind: {json.dumps(OWNERS)}\n"
+            f"Database tables and columns: {SCHEMA}\n"
             f"Reply with JSON matching {json.dumps(PlanReply.model_json_schema())}\n"
             f"CONTEXT: {json.dumps(dict(context, tools=TOOLS, error_in_your_last_reply=error), default=str)}"
         )

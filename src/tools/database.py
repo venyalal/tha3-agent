@@ -27,6 +27,15 @@ class QueryNotAllowed(Exception):
     pass
 
 
+# The tables and columns, as stated to the model in the Planner and Analyst prompts.
+SCHEMA = (
+    "products(product_id, name, category, list_price_aed, unit_cost_aed); "
+    "retailers(retailer_id, name, channel, display_fee_aed); "
+    "sales(sale_id, product_id, retailer_id, week_start_date, list_price_aed, unit_cost_aed, "
+    "discount_depth, display_flag, units_sold, is_ramadan)"
+)
+
+
 def _check_select_only(sql):
     stripped = sql.strip()
     if not stripped:
