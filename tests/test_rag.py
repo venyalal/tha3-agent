@@ -59,3 +59,10 @@ def test_hit_returns_text_document_section_score(index):
     hit = result[0]
     assert set(hit.keys()) >= {"doc", "file", "section", "text", "score"}
     assert hit["text"]
+
+
+def test_not_found_needs_both_scores_low(index):
+    question = "What is the gross margin floor?"
+    assert index.search(question, threshold=2.0) != NOT_FOUND
+    assert index.search(question, dense_threshold=2.0) != NOT_FOUND
+    assert index.search(question, threshold=2.0, dense_threshold=2.0) == NOT_FOUND
