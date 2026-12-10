@@ -18,6 +18,7 @@ from src.rag import DEFAULT_KB_FOLDER, NOT_FOUND, build_index, load_sections
 from src.schemas import AnalystChoice
 from src.tool_calls import check_call, check_output
 from src.tools.database import SCHEMA, query
+from src.tools.holidays import holidays
 from src.tools.optimiser import optimise
 from src.tools.simulator import MAX_DISCOUNT, simulate_promo
 
@@ -31,7 +32,7 @@ def choose_tool(context):
     prompt = (
         "You are the Analyst. Pick one tool for the task: database {sql}, rag {question}, "
         "simulator {promos: [{product, retailer, discount_depth, weeks, display}], propose}, "
-        "compare {promos: [...]}, optimiser {products, retailers, budget_aed, margin_floor_pct, max_discount}, "
+        "compare {promos: [...]}, holidays {year} (UAE public holidays), optimiser {products, retailers, budget_aed, margin_floor_pct, max_discount}, "
         "or need_info {question} if the Planner must get more information first. "
         "Take the messages from the other agents into account.\n"
         f"Database tables and columns: {SCHEMA}\n"
@@ -132,6 +133,9 @@ def _execute(tool, args, constraints, rules, faults):
 
     if tool in ("simulator", "compare"):
         return _simulate_all(args["promos"], constraints["start_date"], rules), []
+
+    if tool == "holidays":
+        return holidays(args["year"]), []
 
     if tool == "optimiser":
         result = optimise(**bounded_args(args, constraints, rules))

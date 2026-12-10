@@ -1,0 +1,8 @@
+{
+  "url": "https://date.nager.at/api/v3/PublicHolidays/{year}/AE",
+  "fetched": "2026-12-10",
+  "years": {
+    "2026": {"http_status": 204, "holidays": []},
+    "2027": {"http_status": 204, "holidays": []}
+  }
+}

@@ -46,7 +46,7 @@ class AnalystChoice(BaseModel):
     """Which tool the Analyst picks for one task, and its arguments.
     "need_info" sends a request back to the Planner instead."""
 
-    tool: Literal["database", "rag", "simulator", "optimiser", "compare", "need_info"]
+    tool: Literal["database", "rag", "simulator", "optimiser", "compare", "holidays", "need_info"]
     arguments: dict = {}
     reason: str
 
