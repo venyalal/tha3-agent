@@ -1,11 +1,13 @@
 """One entry point for every LLM call: call(prompt, schema).
 
-Two backends:
+Backends:
   - MockBackend: scripted replies, keyed by a "tag" string (one queue
     per kind of call: "planner.extract", "analyst.choose", ...). Used
     by every test and by `--mock` runs. Never touches the network.
   - GeminiBackend: google-genai, reading GEMINI_API_KEY and
     GEMINI_MODEL from the environment.
+  - GroqBackend: Groq's OpenAI-compatible HTTP API, reading
+    GROQ_API_KEY. make_backend() picks it when LLM_PROVIDER=groq.
 
 configure() installs one backend as the module-wide default; call()
 uses it. Every call is counted; once the run hits `max_calls` (default
@@ -14,10 +16,20 @@ Rate limits (RateLimitError) are retried with exponential backoff, up
 to `max_retries` times.
 """
 
+import json
+import logging
 import os
 import time
 
+import httpx
 import pydantic
+
+log = logging.getLogger(__name__)
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b"
+MAX_RETRY_AFTER = 90  # seconds; a longer wait means: use the other model
 
 
 class CallCapExceeded(Exception):
@@ -67,6 +79,118 @@ class GeminiBackend:
         usage = getattr(resp, "usage_metadata", None)
         self.last_tokens = getattr(usage, "total_token_count", None)
         return resp.text
+
+
+class GroqBackend:
+    """On a 429: wait and retry once if retry-after is short, otherwise
+    move to the fallback model. extra_requests counts every HTTP request
+    beyond the first of each generate() call."""
+
+    def __init__(self, api_key=None, model=None, transport=None, sleep=time.sleep, timeout=60.0):
+        self.model = model or GROQ_MODEL
+        self.api_key = api_key or os.environ.get("GROQ_API_KEY")
+        if not self.api_key:
+            raise LLMError("GROQ_API_KEY is not set")
+        headers = {"Authorization": f"Bearer {self.api_key}", "User-Agent": "promo-planner/1.0"}
+        self.client = httpx.Client(headers=headers, timeout=timeout, transport=transport)
+        self.sleep = sleep
+        self.extra_requests = 0
+        self.last_tokens = None
+        self.last_model = None
+        self.last_headers = {}
+
+    def generate(self, prompt, tag):
+        self.last_tokens = self.last_model = None
+        limits = []
+        requests = 0
+        for model in dict.fromkeys([self.model, GROQ_FALLBACK_MODEL]):
+            for attempt in (1, 2):
+                requests += 1
+                if requests > 1:
+                    self.extra_requests += 1
+                response = self._post(model, prompt)
+                if response.status_code != 429:
+                    return self._read(response, model, tag)
+                message = f"{model}: {self._error(response).get('message')}"
+                wait = _retry_after(response)
+                if attempt == 2 or wait is None or wait > MAX_RETRY_AFTER:
+                    break
+                self.sleep(wait)
+            limits.append(message)
+        # A daily limit stops an evaluation run, so report one only if no
+        # model is merely limited for a short while.
+        short = [m for m in limits if not _is_daily(m)]
+        raise RateLimitError("Groq 429: " + " | ".join(short or limits))
+
+    def _post(self, model, prompt):
+        body = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": "Reply with a single JSON object."},
+                {"role": "user", "content": prompt},
+            ],
+            "response_format": {"type": "json_object"},
+        }
+        try:
+            response = self.client.post(GROQ_URL, json=body)
+        except httpx.TimeoutException as exc:
+            raise LLMError(self._scrub(f"Groq request timeout: {exc}")) from None
+        except httpx.HTTPError as exc:
+            raise LLMError(self._scrub(f"Groq connection error: {exc}")) from None
+        self.last_headers = dict(response.headers)
+        return response
+
+    def _read(self, response, model, tag):
+        if response.status_code != 200:
+            error = self._error(response)
+            if response.status_code == 400 and error.get("code") == "json_validate_failed":
+                # An ordinary bad reply: let schema validation reject it.
+                self.last_model = model
+                log.info("groq: %s answered %s with invalid JSON", model, tag)
+                return error.get("failed_generation") or ""
+            raise LLMError(f"Groq HTTP {response.status_code}: {error.get('message')}")
+        try:
+            data = response.json()
+            reply = data["choices"][0]["message"]["content"] or ""
+        except (ValueError, LookupError, TypeError):
+            raise LLMError("Groq HTTP 200: unreadable response body") from None
+        self.last_tokens = (data.get("usage") or {}).get("total_tokens")
+        self.last_model = model
+        log.info("groq: %s answered %s", model, tag)
+        return reply
+
+    def _error(self, response):
+        """The "error" object of a failed response, with the key scrubbed."""
+        try:
+            error = json.loads(self._scrub(response.text))["error"]
+            return error if isinstance(error, dict) else {"message": str(error)}
+        except (ValueError, LookupError, TypeError):
+            return {"message": self._scrub(response.text)[:500]}
+
+    def _scrub(self, text):
+        return text.replace(self.api_key, "[key]")
+
+
+def _retry_after(response):
+    try:
+        return float(response.headers["retry-after"])
+    except (KeyError, ValueError):
+        return None
+
+
+def _is_daily(message):
+    text = message.lower().replace(" ", "").replace("_", "")
+    return "perday" in text or "dailylimit" in text
+
+
+def make_backend():
+    """The backend named by LLM_PROVIDER: "gemini" (default) or "groq"."""
+    provider = (os.environ.get("LLM_PROVIDER") or "gemini").strip().lower()
+    if provider == "gemini":
+        return GeminiBackend()
+    if provider == "groq":
+        return GroqBackend()
+    raise LLMError(f"unknown LLM_PROVIDER {provider!r}; use 'gemini' or 'groq'")
 
 
 class LLM:
