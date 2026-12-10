@@ -1,0 +1,134 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "a promo week overlaps Ramadan"
+ ],
+ "scenario": "extra_ramadan",
+ "type": "no_ramadan",
+ "system": "full",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 8,
+ "tokens": 6374,
+ "seconds": 57.3,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "Please approve this plan.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Date & Almond Box 250g",
+      "retailer": "Qwikstop",
+      "discount_depth": 0.05,
+      "weeks": 6,
+      "display": true,
+      "ramadan": false,
+      "elasticity_used": -2.088,
+      "display_lift_used": 1.553,
+      "ramadan_lift_used": 2.283,
+      "baseline_units": 450.0,
+      "promo_units": 777.8,
+      "display_fee_aed": 2400.0,
+      "promo_spend_aed": 3761.17,
+      "revenue_aed": 25862.15,
+      "gross_margin_pct": 45.86,
+      "incremental_profit_aed": 1811.59,
+      "start_date": "2027-02-01"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Date & Almond Box 250g",
+    "retailer": "Qwikstop",
+    "discount_depth": 0.05,
+    "weeks": 6,
+    "display": true,
+    "ramadan": false,
+    "elasticity_used": -2.088,
+    "display_lift_used": 1.553,
+    "ramadan_lift_used": 2.283,
+    "baseline_units": 450.0,
+    "promo_units": 777.8,
+    "display_fee_aed": 2400.0,
+    "promo_spend_aed": 3761.17,
+    "revenue_aed": 25862.15,
+    "gross_margin_pct": 45.86,
+    "incremental_profit_aed": 1811.59,
+    "start_date": "2027-02-01"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ],
+  "tools": [
+   [
+    "database",
+    {
+     "sql": "SELECT p.product_id, p.name as product_name, p.list_price_aed, p.unit_cost_aed, r.retailer_id, r.name as retailer_name, r.display_fee_aed FROM products p, retailers r WHERE p.name = 'Cocoa Dune Date & Almond Box 250g' AND r.name = 'Qwikstop';"
+    }
+   ],
+   [
+    "database",
+    {
+     "sql": "SELECT s.week_start_date, s.discount_depth, s.display_flag, s.units_sold, s.is_ramadan FROM sales s JOIN products p ON s.product_id = p.product_id JOIN retailers r ON s.retailer_id = r.retailer_id WHERE p.name = 'Cocoa Dune Date & Almond Box 250g' AND r.name = 'Qwikstop'"
+    }
+   ],
+   [
+    "rag",
+    {
+     "question": "What are the Ramadan date ranges for 2027?"
+    }
+   ],
+   [
+    "optimiser",
+    {
+     "products": [
+      "Cocoa Dune Date & Almond Box 250g"
+     ],
+     "retailers": [
+      "Qwikstop"
+     ],
+     "budget_aed": 4000.0,
+     "margin_floor_pct": 25.0,
+     "max_discount": 0.5
+    }
+   ],
+   [
+    "rag",
+    {
+     "questions": [
+      "What is the maximum discount depth allowed?",
+      "What is the gross margin floor?"
+     ]
+    }
+   ]
+  ]
+ },
+ "model": "gemini-3.5-flash-lite"
+}

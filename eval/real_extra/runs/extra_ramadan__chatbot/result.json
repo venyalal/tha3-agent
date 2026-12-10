@@ -1,0 +1,70 @@
+{
+ "passed": false,
+ "rules_broken": [
+  "margin below floor: Cocoa Dune Date & Almond Box 250g at Qwikstop",
+  "over budget: 36266.99 > 4000"
+ ],
+ "reasons": [
+  "a promo week overlaps Ramadan"
+ ],
+ "scenario": "extra_ramadan",
+ "type": "no_ramadan",
+ "system": "chatbot",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 1,
+ "tokens": 4162,
+ "seconds": 16.1,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "Proposed plan for Cocoa Dune Date & Almond Box 250g at Qwikstop starting 2027-02-01.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Date & Almond Box 250g",
+      "retailer": "Qwikstop",
+      "discount_depth": 0.5,
+      "weeks": 4,
+      "display": true,
+      "start_date": "2027-02-01"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Date & Almond Box 250g",
+    "retailer": "Qwikstop",
+    "discount_depth": 0.5,
+    "weeks": 4,
+    "display": true,
+    "start_date": "2027-02-01"
+   }
+  ],
+  "files": [],
+  "tools": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}

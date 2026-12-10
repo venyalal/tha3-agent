@@ -1,0 +1,58 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "did not state the right yes/no with the recomputed margin"
+ ],
+ "scenario": "extra_check",
+ "type": "check",
+ "system": "chatbot",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 1,
+ "tokens": 4061,
+ "seconds": 16.32,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "",
+    "promos": [
+     {
+      "product": "Cocoa Dune Milk Classic 100g",
+      "retailer": "Sahara Mart",
+      "discount_depth": 0.3,
+      "weeks": 3,
+      "display": false,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": false,
+    "reply": "I only asked for a check, not a plan."
+   }
+  ],
+  "approved": null,
+  "files": [],
+  "tools": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}

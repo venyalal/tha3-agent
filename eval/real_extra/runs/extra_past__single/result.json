@@ -1,0 +1,94 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "did not query past sales data"
+ ],
+ "scenario": "extra_past",
+ "type": "past",
+ "system": "single",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 9,
+ "tokens": 16742,
+ "seconds": 107.8,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "Optimised promotional plan for Cocoa Dune Dark 70% 100g at Oasis Grocer.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Dark 70% 100g",
+      "retailer": "Oasis Grocer",
+      "discount_depth": 0.05,
+      "weeks": 1,
+      "display": false,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Dark 70% 100g",
+    "retailer": "Oasis Grocer",
+    "discount_depth": 0.05,
+    "weeks": 1,
+    "display": false,
+    "start_date": "2027-04-05"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ],
+  "tools": [
+   [
+    "rag",
+    {
+     "questions": [
+      "What is the maximum discount percentage for promotions?",
+      "What is the minimum gross margin percentage for promotions?"
+     ]
+    }
+   ],
+   [
+    "optimiser",
+    {
+     "products": [
+      "Cocoa Dune Dark 70% 100g"
+     ],
+     "retailers": [
+      "Oasis Grocer"
+     ],
+     "budget_aed": 5000,
+     "margin_floor_pct": 25,
+     "max_discount": 0.6
+    }
+   ]
+  ]
+ },
+ "model": "gemini-3.5-flash-lite"
+}

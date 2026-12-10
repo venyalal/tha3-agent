@@ -1,0 +1,26 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "no plan was approved",
+  "did not query past sales data"
+ ],
+ "scenario": "extra_past",
+ "type": "past",
+ "system": "full",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 5,
+ "tokens": 2284,
+ "seconds": 24.18,
+ "record": {
+  "turns": [],
+  "approved": null,
+  "files": [],
+  "tools": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}

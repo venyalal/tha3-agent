@@ -1,0 +1,106 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "did not query past sales data"
+ ],
+ "scenario": "extra_past",
+ "type": "past",
+ "system": "fixed",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 1,
+ "tokens": 550,
+ "seconds": 19.69,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "Please approve this plan.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Dark 70% 100g",
+      "retailer": "Oasis Grocer",
+      "discount_depth": 0.05,
+      "weeks": 1,
+      "display": false,
+      "ramadan": false,
+      "elasticity_used": -1.778,
+      "display_lift_used": 1.259,
+      "ramadan_lift_used": 1.396,
+      "baseline_units": 410.5,
+      "promo_units": 449.7,
+      "display_fee_aed": 0.0,
+      "promo_spend_aed": 269.81,
+      "revenue_aed": 5126.42,
+      "gross_margin_pct": 47.37,
+      "incremental_profit_aed": -34.63,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Dark 70% 100g",
+    "retailer": "Oasis Grocer",
+    "discount_depth": 0.05,
+    "weeks": 1,
+    "display": false,
+    "ramadan": false,
+    "elasticity_used": -1.778,
+    "display_lift_used": 1.259,
+    "ramadan_lift_used": 1.396,
+    "baseline_units": 410.5,
+    "promo_units": 449.7,
+    "display_fee_aed": 0.0,
+    "promo_spend_aed": 269.81,
+    "revenue_aed": 5126.42,
+    "gross_margin_pct": 47.37,
+    "incremental_profit_aed": -34.63,
+    "start_date": "2027-04-05"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ],
+  "tools": [
+   [
+    "rag",
+    {
+     "questions": [
+      "What is the maximum discount depth allowed?",
+      "What is the gross margin floor?"
+     ]
+    }
+   ],
+   [
+    "optimiser",
+    {}
+   ]
+  ]
+ },
+ "model": "gemini-3.5-flash-lite"
+}

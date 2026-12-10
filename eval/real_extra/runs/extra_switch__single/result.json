@@ -1,0 +1,139 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "answered without citing both rules"
+ ],
+ "scenario": "extra_switch",
+ "type": "switch",
+ "system": "single",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 7,
+ "tokens": 12009,
+ "seconds": 65.67,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "Proposed optimal promotion plan for Cocoa Dune Milk Classic 100g and Cocoa Dune Date & Almond Box 250g at Oasis Grocer and Qwikstop within the 12000 AED budget.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Date & Almond Box 250g",
+      "retailer": "Oasis Grocer",
+      "discount_depth": 0.05,
+      "weeks": 4,
+      "display": true,
+      "start_date": "2027-04-05"
+     },
+     {
+      "product": "Cocoa Dune Date & Almond Box 250g",
+      "retailer": "Qwikstop",
+      "discount_depth": 0.05,
+      "weeks": 6,
+      "display": true,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "01_discount_limits.md",
+      "section": "2. Maximum discount depth",
+      "value": 0.6
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "02_margin_floor.md",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": false,
+    "reply": "Actually, just check whether 20% off Cocoa Dune Milk Classic 100g at Oasis Grocer for 2 weeks fits the rules."
+   },
+   {
+    "kind": "approval",
+    "text": "The simulated promo for Cocoa Dune Milk Classic 100g at Oasis Grocer with 20% discount for 2 weeks meets the policy rules (discount is below the 60% ceiling and gross margin of 43.75% is above the 25% floor).",
+    "promos": [
+     {
+      "product": "Cocoa Dune Milk Classic 100g",
+      "retailer": "Oasis Grocer",
+      "discount_depth": 0.2,
+      "weeks": 2,
+      "display": false,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "01_discount_limits.md",
+      "section": "2. Maximum discount depth",
+      "value": 0.6
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "02_margin_floor.md",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": false,
+    "reply": "I only asked for a check, not a plan."
+   }
+  ],
+  "approved": null,
+  "files": [],
+  "tools": [
+   [
+    "rag",
+    {
+     "questions": [
+      "What is the maximum discount percentage allowed for promotions?",
+      "What is the gross margin floor percentage required for promotions?"
+     ]
+    }
+   ],
+   [
+    "optimiser",
+    {
+     "products": [
+      "Cocoa Dune Milk Classic 100g",
+      "Cocoa Dune Date & Almond Box 250g"
+     ],
+     "retailers": [
+      "Oasis Grocer",
+      "Qwikstop"
+     ],
+     "budget_aed": 12000,
+     "margin_floor_pct": 25,
+     "max_discount": 0.6
+    }
+   ],
+   [
+    "simulator",
+    {
+     "promos": [
+      {
+       "product": "Cocoa Dune Milk Classic 100g",
+       "retailer": "Oasis Grocer",
+       "discount_depth": 0.2,
+       "weeks": 2,
+       "display": false,
+       "start_date": "2027-04-05"
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "model": "gemini-3.5-flash-lite"
+}
