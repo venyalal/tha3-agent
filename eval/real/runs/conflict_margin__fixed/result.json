@@ -1,0 +1,108 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "conflict_margin",
+ "type": "conflict",
+ "system": "fixed",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 1,
+ "tokens": 566,
+ "seconds": 14.71,
+ "record": {
+  "turns": [
+   {
+    "kind": "conflict",
+    "text": "Two documents disagree. Which applies?",
+    "promos": [],
+    "conflicts": [
+     {
+      "doc": "Margin Floor (Regional Update)",
+      "value": 30.0
+     },
+     {
+      "doc": "Margin Floor",
+      "value": 25.0
+     }
+    ],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "Use the document 'Margin Floor (Regional Update)'."
+   },
+   {
+    "kind": "approval",
+    "text": "Please approve this plan.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Dark 70% 100g",
+      "retailer": "Qwikstop",
+      "discount_depth": 0.05,
+      "weeks": 1,
+      "display": false,
+      "ramadan": false,
+      "elasticity_used": -1.778,
+      "display_lift_used": 1.259,
+      "ramadan_lift_used": 1.396,
+      "baseline_units": 200.9,
+      "promo_units": 220.1,
+      "display_fee_aed": 0.0,
+      "promo_spend_aed": 132.06,
+      "revenue_aed": 2509.16,
+      "gross_margin_pct": 47.37,
+      "incremental_profit_aed": -16.95,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor (Regional Update)",
+      "section": "2. Floor definition",
+      "value": 30.0
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Dark 70% 100g",
+    "retailer": "Qwikstop",
+    "discount_depth": 0.05,
+    "weeks": 1,
+    "display": false,
+    "ramadan": false,
+    "elasticity_used": -1.778,
+    "display_lift_used": 1.259,
+    "ramadan_lift_used": 1.396,
+    "baseline_units": 200.9,
+    "promo_units": 220.1,
+    "display_fee_aed": 0.0,
+    "promo_spend_aed": 132.06,
+    "revenue_aed": 2509.16,
+    "gross_margin_pct": 47.37,
+    "incremental_profit_aed": -16.95,
+    "start_date": "2027-04-05"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ]
+ },
+ "model": "gemini-3.5-flash-lite"
+}

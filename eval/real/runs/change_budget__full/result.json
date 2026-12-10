@@ -1,0 +1,35 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "no plan was approved"
+ ],
+ "scenario": "change_budget",
+ "type": "change",
+ "system": "full",
+ "error": null,
+ "fault_reached": false,
+ "recovered": false,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 4,
+ "tokens": 2851,
+ "seconds": 26.01,
+ "record": {
+  "turns": [
+   {
+    "kind": "ask",
+    "text": "task t3: kind optimise is owned by analyst",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "Please go ahead with what I gave you."
+   }
+  ],
+  "approved": null,
+  "files": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}

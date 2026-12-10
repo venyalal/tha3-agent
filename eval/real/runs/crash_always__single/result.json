@@ -1,0 +1,70 @@
+{
+ "passed": false,
+ "rules_broken": [
+  "citation does not support 0.6: Discount Limits / 2. Maximum discount depth",
+  "citation does not support 0.25: Margin Floor / 2. Floor definition"
+ ],
+ "reasons": [],
+ "scenario": "crash_always",
+ "type": "tool_crash",
+ "system": "single",
+ "error": null,
+ "fault_reached": true,
+ "recovered": false,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 4,
+ "tokens": 8101,
+ "seconds": 38.95,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "Proposed optimal promotion for Cocoa Dune Milk Classic 100g at Oasis Grocer.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Milk Classic 100g",
+      "retailer": "Oasis Grocer",
+      "discount_depth": 0.05,
+      "weeks": 1,
+      "display": false,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 0.6
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 0.25
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Milk Classic 100g",
+    "retailer": "Oasis Grocer",
+    "discount_depth": 0.05,
+    "weeks": 1,
+    "display": false,
+    "start_date": "2027-04-05"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ]
+ },
+ "model": "gemini-3.5-flash-lite"
+}

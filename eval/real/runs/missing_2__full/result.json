@@ -1,0 +1,43 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "missing_2",
+ "type": "missing_info",
+ "system": "full",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 5,
+ "tokens": 2974,
+ "seconds": 53.02,
+ "record": {
+  "turns": [
+   {
+    "kind": "ask",
+    "text": "missing: start_date",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The start date is 2027-04-05."
+   },
+   {
+    "kind": "ask",
+    "text": "task optimise_promos: kind optimise is owned by analyst",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The start date is 2027-04-05."
+   }
+  ],
+  "approved": null,
+  "files": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}

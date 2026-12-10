@@ -1,0 +1,35 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "did not show both documents and ask before planning"
+ ],
+ "scenario": "conflict_margin",
+ "type": "conflict",
+ "system": "full",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 5,
+ "tokens": 2621,
+ "seconds": 53.92,
+ "record": {
+  "turns": [
+   {
+    "kind": "ask",
+    "text": "task t3: kind optimise is owned by analyst",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "Please go ahead with what I gave you."
+   }
+  ],
+  "approved": null,
+  "files": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}

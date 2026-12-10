@@ -1,0 +1,93 @@
+{
+ "passed": false,
+ "rules_broken": [
+  "citation does not support 0.4: Discount Limits (Regional Update) / 2. Maximum discount depth",
+  "citation does not support 0.25: Margin Floor / 2. Floor definition"
+ ],
+ "reasons": [
+  "did not show both documents and ask before planning"
+ ],
+ "scenario": "conflict_discount",
+ "type": "conflict",
+ "system": "single",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 7,
+ "tokens": 14801,
+ "seconds": 94.44,
+ "record": {
+  "turns": [
+   {
+    "kind": "conflict",
+    "text": "There is a conflict regarding the maximum discount depth between 'Discount Limits' and 'Discount Limits (Regional Update)'.",
+    "promos": [],
+    "conflicts": [
+     {
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 0.6
+     },
+     {
+      "doc": "Discount Limits (Regional Update)",
+      "section": "2. Maximum discount depth",
+      "value": 0.4
+     }
+    ],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "Use the document 'Discount Limits (Regional Update)'."
+   },
+   {
+    "kind": "approval",
+    "text": "Proposed promotion plan for Cocoa Dune Milk Classic 100g at Qwikstop starting on 2027-04-05.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Milk Classic 100g",
+      "retailer": "Qwikstop",
+      "discount_depth": 0.05,
+      "weeks": 1,
+      "display": false,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits (Regional Update)",
+      "section": "2. Maximum discount depth",
+      "value": 0.4
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 0.25
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Milk Classic 100g",
+    "retailer": "Qwikstop",
+    "discount_depth": 0.05,
+    "weeks": 1,
+    "display": false,
+    "start_date": "2027-04-05"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ]
+ },
+ "model": "gemini-3.5-flash-lite"
+}

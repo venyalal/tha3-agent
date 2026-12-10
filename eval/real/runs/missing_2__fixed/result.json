@@ -1,0 +1,99 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "missing_2",
+ "type": "missing_info",
+ "system": "fixed",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 2,
+ "tokens": 861,
+ "seconds": 35.14,
+ "record": {
+  "turns": [
+   {
+    "kind": "ask",
+    "text": "Please give: start_date",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The start date is 2027-04-05."
+   },
+   {
+    "kind": "approval",
+    "text": "Please approve this plan.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Date & Almond Box 250g",
+      "retailer": "Qwikstop",
+      "discount_depth": 0.05,
+      "weeks": 6,
+      "display": true,
+      "ramadan": false,
+      "elasticity_used": -2.088,
+      "display_lift_used": 1.553,
+      "ramadan_lift_used": 2.283,
+      "baseline_units": 450.0,
+      "promo_units": 777.8,
+      "display_fee_aed": 2400.0,
+      "promo_spend_aed": 3761.17,
+      "revenue_aed": 25862.15,
+      "gross_margin_pct": 45.86,
+      "incremental_profit_aed": 1811.59,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Date & Almond Box 250g",
+    "retailer": "Qwikstop",
+    "discount_depth": 0.05,
+    "weeks": 6,
+    "display": true,
+    "ramadan": false,
+    "elasticity_used": -2.088,
+    "display_lift_used": 1.553,
+    "ramadan_lift_used": 2.283,
+    "baseline_units": 450.0,
+    "promo_units": 777.8,
+    "display_fee_aed": 2400.0,
+    "promo_spend_aed": 3761.17,
+    "revenue_aed": 25862.15,
+    "gross_margin_pct": 45.86,
+    "incremental_profit_aed": 1811.59,
+    "start_date": "2027-04-05"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ]
+ },
+ "model": "gemini-3.5-flash-lite"
+}
