@@ -2,6 +2,7 @@
 Right: agent trace. Sidebar: model switch and the break-it panel.
 """
 
+import html
 import os
 import subprocess
 import sys
@@ -24,6 +25,60 @@ BREAKS = {
 }
 EXAMPLES = {"portfolio": "Example: best promos", "check": "Example: check one promo",
             "history": "Example: use past sales"}
+
+
+CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&display=swap');
+html, body, [class*="css"] {font-family: Inter, system-ui, sans-serif;}
+.stApp {background: radial-gradient(1200px 500px at 70% -10%, rgba(139,124,255,0.18), transparent 60%),
+  radial-gradient(900px 400px at 0% 0%, rgba(34,211,238,0.08), transparent 60%), #0A0A0C;}
+.block-container {padding-top: 1.2rem; padding-bottom: 3rem; max-width: 1560px;}
+header[data-testid="stHeader"] {background: transparent;}
+.hero {position:relative; padding:46px 8px 34px 8px; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.07);}
+.hero .k {font-size:0.72rem; letter-spacing:0.28em; text-transform:uppercase; color:#8B8B96;}
+.hero .k .dot {display:inline-block; width:7px; height:7px; border-radius:50%; background:#22D3EE;
+  margin-right:10px; box-shadow:0 0 12px #22D3EE; animation:pulse 1.8s infinite;}
+.hero h1 {font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:3.6rem; line-height:1.02;
+  margin:14px 0 10px 0; letter-spacing:-0.02em;
+  background:linear-gradient(90deg,#FFFFFF 0%,#C9C2FF 45%,#7DD3FC 100%); -webkit-background-clip:text; color:transparent;}
+.hero p {color:#9A9AA6; max-width:720px; font-size:1rem; margin:0;}
+.stats {display:flex; gap:10px; margin-top:22px; flex-wrap:wrap;}
+.stat {border:1px solid rgba(255,255,255,0.09); background:rgba(255,255,255,0.03); border-radius:999px;
+  padding:7px 14px; font-size:0.78rem; color:#C8C8D0;}
+.stat b {color:#FFFFFF; font-weight:600;}
+.stat.on {border-color:rgba(139,124,255,0.6); box-shadow:0 0 18px rgba(139,124,255,0.25);}
+@keyframes pulse {0%{opacity:1} 50%{opacity:0.35} 100%{opacity:1}}
+@keyframes rise {from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.label {display:flex; align-items:baseline; gap:12px; margin:2px 0 14px 0;}
+.label .n {font-family:'Instrument Serif', Georgia, serif; font-size:1.6rem; color:#8B7CFF;}
+.label .t {font-size:0.72rem; font-weight:600; letter-spacing:0.24em; text-transform:uppercase; color:#A1A1AA;}
+div[data-testid="stVerticalBlockBorderWrapper"] {background:rgba(20,20,24,0.72); border:1px solid rgba(255,255,255,0.07) !important;
+  border-radius:18px; backdrop-filter: blur(6px); animation: rise .5s ease both;}
+.tr {display:flex; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:0.85rem;
+  line-height:1.4; color:#D4D4DA; animation: rise .4s ease both;}
+.tr .v {color:#5E5E6A; font-variant-numeric:tabular-nums; min-width:22px;}
+.badge {display:inline-block; font-size:0.64rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;
+  padding:2px 8px; border-radius:6px; margin-right:8px;}
+.b-planner {background:rgba(139,124,255,0.16); color:#B9AEFF;} .b-analyst {background:rgba(52,211,153,0.14); color:#6EE7B7;}
+.b-critic {background:rgba(248,113,113,0.15); color:#FCA5A5;} .b-user {background:rgba(251,191,36,0.14); color:#FCD34D;}
+.b-faults {background:rgba(232,121,249,0.14); color:#F0ABFC;} .b-guardrail {background:rgba(255,255,255,0.08); color:#D4D4D8;}
+div[data-testid="stMetric"] {background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:12px 14px;}
+div[data-testid="stMetricValue"] {font-family:'Instrument Serif', Georgia, serif; font-size:1.65rem; color:#FFFFFF;}
+div[data-testid="stMetricLabel"] p {font-size:0.7rem; letter-spacing:0.14em; text-transform:uppercase; color:#8B8B96;}
+section[data-testid="stSidebar"] {background:#0D0D10; border-right:1px solid rgba(255,255,255,0.06);}
+section[data-testid="stSidebar"] .stButton button {width:100%; text-align:left; border-radius:10px;
+  border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.02); transition:all .2s;}
+section[data-testid="stSidebar"] .stButton button:hover {border-color:#F87171; color:#FCA5A5; box-shadow:0 0 14px rgba(248,113,113,0.25);}
+.stButton button {border-radius:10px; transition:all .2s;}
+.stButton button:hover {border-color:#8B7CFF; box-shadow:0 0 16px rgba(139,124,255,0.3);}
+.stButton button[kind="primary"] {background:linear-gradient(90deg,#8B7CFF,#22D3EE); border:none; color:#0A0A0C; font-weight:600;}
+.empty {color:#6B6B76; padding:56px 0; text-align:center; font-family:'Instrument Serif', Georgia, serif; font-size:1.3rem;}
+.empty .shim {background:linear-gradient(90deg,#3F3F46 0%,#A1A1AA 50%,#3F3F46 100%); background-size:200% 100%;
+  -webkit-background-clip:text; color:transparent; animation:shim 2.4s linear infinite;}
+@keyframes shim {from{background-position:200% 0} to{background-position:-200% 0}}
+</style>
+"""
 
 
 def say(who, text):
@@ -74,8 +129,8 @@ def show_graph(state):
     """Redraw the graph. Called after every step of a run."""
     if state.get("tasks"):
         with st.session_state.graph_slot.container():
-            st.caption(f"Plan version {state['plan_version']}. Green is done, amber is next, "
-                       "grey is waiting, red has failed.")
+            st.caption(f"Plan version {state['plan_version']} · green done · amber next · "
+                       "grey waiting · red failed")
             st.graphviz_chart(view.task_graph(state["tasks"]))
 
 
@@ -100,16 +155,16 @@ def handle_chat(text):
 
 
 def chat_column():
-    st.subheader("Chat")
+    st.markdown('<div class="label"><span class="n">01</span><span class="t">Brief</span></div>', unsafe_allow_html=True)
     for key, label in EXAMPLES.items():
-        if st.button(label, key=f"example_{key}"):
+        if st.button(label, key=f"example_{key}", use_container_width=True):
             new_request(GOALS[key][0])
     text = st.chat_input("State a goal or ask a follow-up question")
     if text:
         handle_chat(text)
     for who, line in st.session_state.chat:
         with st.chat_message(who):
-            st.text(line)
+            st.markdown(line)
 
 
 def conflict_box(asked, state):
@@ -174,17 +229,17 @@ def plan_card(state):
     plan = state.get("proposed_plan")
     if not plan:
         return
-    st.subheader("Plan")
-    st.write(f"Total spend {plan['total_spend_aed']:,.0f} AED. "
-             f"Expected extra profit {plan['total_incremental_profit_aed']:,.0f} AED.")
-    for promo in view.plan_details(plan, state["constraints"], state["rules"]):
-        with st.container(border=True):
-            for name, value in promo.items():
-                st.write(f"{name}: {value}")
-    st.caption("Gross margin depends only on price and unit cost, so the margin chance is 0% or 100%.")
+    st.markdown('<div class="label"><span class="n">04</span><span class="t">Proposed plan</span></div>', unsafe_allow_html=True)
+    details = view.plan_details(plan, state["constraints"], state["rules"])
+    a, b, c, d = st.columns(4)
+    a.metric("Promos", len(details))
+    b.metric("Spend, AED", f"{plan['total_spend_aed']:,.0f}")
+    c.metric("Budget, AED", f"{state['constraints']['budget_aed']:,.0f}")
+    d.metric("Profit, AED", f"{plan['total_incremental_profit_aed']:,.0f}")
+    st.dataframe(details, hide_index=True, use_container_width=True)
     sources = view.citations(state)
     if sources:
-        st.write("Sources")
+        st.markdown('<div class="label"><span class="n">05</span><span class="t">Sources used</span></div>', unsafe_allow_html=True)
     for source in sources:
         with st.expander(f"{source['doc']}, section {source['section']}"):
             st.text(source["text"])
@@ -226,9 +281,11 @@ def break_it(fault, tool):
 
 def sidebar():
     with st.sidebar:
-        st.radio("Model", [MOCK, GEMINI], key="mode")
+        st.markdown('<div class="label"><span class="t">Model</span></div>', unsafe_allow_html=True)
+        st.radio("Model", [MOCK, GEMINI], key="mode", label_visibility="collapsed")
         st.caption("Mock is a fixed script and makes no API calls. A change applies to the next run.")
-        st.subheader("Break it")
+        st.divider()
+        st.markdown('<div class="label"><span class="t">Break it</span></div>', unsafe_allow_html=True)
         session = st.session_state.get("session")
         ready = bool(session and session.plan)
         st.caption("Each button reruns the last goal with one fault. Run a goal first.")
@@ -244,38 +301,77 @@ def break_report():
     if not broken:
         return
     session = st.session_state.session
-    st.subheader(f"Break-it result: {BREAKS[broken['fault']].lower()}")
-    st.write("Diagnosis")
+    st.markdown(f'<div class="label"><span class="n">!</span><span class="t">Break-it result: ' + BREAKS[broken["fault"]].lower() + '</span></div>', unsafe_allow_html=True)
+    st.markdown("**Diagnosis**")
     found = view.diagnoses(session.state.get("trace", []))
     for line in found or ["Nothing failed: the run did not meet the fault, or the plan was still valid."]:
         st.text(line)
-    st.write("Plan before and after")
+    st.markdown("**Plan before and after**")
     st.table(view.compare(broken["before"], session.state.get("proposed_plan")))
 
 
+def header(session):
+    mode = st.session_state.get("mode", MOCK)
+    version = session.state.get("plan_version", 0) if session else 0
+    calls = session.state.get("model_calls") if session else None
+    status = "Waiting for you" if session and session.asked else ("Approved" if session and session.approved else ("Finished" if session else "Ready"))
+    st.markdown(
+        '<div class="hero"><div class="k"><span class="dot"></span>Agentic promotion planner</div>'
+        '<h1>Promotions planned, checked<br>and approved by you.</h1>'
+        '<p>A Planner builds the task graph, an Analyst runs the tools, and a Critic recomputes every number '
+        'before a plan reaches you. All products, retailers and figures are synthetic.</p>'
+        f'<div class="stats"><span class="stat on">Model <b>{mode}</b></span>'
+        f'<span class="stat">Plan <b>v{version}</b></span><span class="stat">Status <b>{status}</b></span></div></div>',
+        unsafe_allow_html=True)
+
+
+def trace(session):
+    entries = session.state.get("trace", []) if session else []
+    if not entries:
+        st.markdown('<div class="empty"><span class="shim">Agent steps appear here</span></div>', unsafe_allow_html=True)
+        return
+    rows = []
+    for e in entries:
+        who = e["agent"] if e["agent"] in ("planner", "analyst", "critic", "user", "faults", "guardrail") else "guardrail"
+        name = view.AGENTS.get(e["agent"], e["agent"])
+        sentence = view.sentence(e)
+        if sentence.startswith(name + " "):
+            sentence = sentence[len(name) + 1:]
+        text = html.escape(sentence[:1].upper() + sentence[1:])
+        rows.append(f'<div class="tr"><span class="v">v{e["plan_version"]}</span>'
+                    f'<span><span class="badge b-{who}">{name}</span>{text}</span></div>')
+    st.markdown("".join(rows), unsafe_allow_html=True)
+
+
 def screen():
-    st.title("Promo planner")
-    st.caption("All products, retailers and figures are synthetic.")
-    left, centre, right = st.columns([3, 5, 3])
+    st.markdown(CSS, unsafe_allow_html=True)
+    head_slot = st.empty()
+    left, centre, right = st.columns([3, 5, 3], gap="medium")
     with centre:
-        st.subheader("Task graph")
-        st.session_state.graph_slot = st.empty()
+        main_box = st.container(border=True)
+        with main_box:
+            st.markdown('<div class="label"><span class="n">02</span><span class="t">Task graph</span></div>', unsafe_allow_html=True)
+            st.session_state.graph_slot = st.empty()
     with left:
-        chat_column()
+        with st.container(border=True):
+            chat_column()
     # drawn after the chat, so a run started there enables the buttons
     sidebar()
     session = st.session_state.get("session")
     with centre:
-        if session:
-            show_graph(session.state)
-            break_report()
-            decision_area(session)
-        else:
-            st.write("No run yet. Type a goal or pick an example.")
+        with main_box:
+            if session:
+                show_graph(session.state)
+                break_report()
+                decision_area(session)
+            else:
+                st.markdown('<div class="empty"><span class="shim">Pick an example or describe a goal to begin</span></div>', unsafe_allow_html=True)
     with right:
-        st.subheader("Agent trace")
-        for entry in (session.state.get("trace", []) if session else []):
-            st.text(f"v{entry['plan_version']}  {view.sentence(entry)}")
+        with st.container(border=True):
+            st.markdown('<div class="label"><span class="n">03</span><span class="t">Agent trace</span></div>', unsafe_allow_html=True)
+            trace(session)
+    with head_slot.container():
+        header(st.session_state.get("session"))
 
 
 def main():

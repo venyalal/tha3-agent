@@ -9,7 +9,7 @@ from src.graph import next_actionable_task
 from src.rag import DEFAULT_KB_FOLDER, load_sections
 from src.tools.simulator import simulate_promo_distribution
 
-COLOURS = {"done": "#c8e6c9", "failed": "#ffcdd2", "next": "#ffe082", "pending": "#eceff1", "dropped": "#ffffff"}
+COLOURS = {"done": "#0F3D2E", "failed": "#4A1515", "next": "#4A3A10", "pending": "#1E1E24", "dropped": "#121216"}
 AGENTS = {"planner": "Planner", "analyst": "Analyst", "critic": "Critic", "user": "You",
           "guardrail": "A code guardrail", "faults": "Break-it"}
 VERBS = {"extract": "read the request", "add": "set the task list", "continue": "kept the task list",
@@ -21,7 +21,9 @@ VERBS = {"extract": "read the request", "add": "set the task list", "continue": 
 def task_graph(tasks):
     """The task list as a Graphviz DOT string, coloured by status."""
     upcoming = next_actionable_task(tasks)
-    lines = ["digraph tasks {", 'node [shape=box, style="rounded,filled", fontname="Helvetica"];']
+    lines = ["digraph tasks {", 'bgcolor="transparent"; ranksep=0.35;',
+             'node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#3F3F46", fontcolor="#E8E8EC", penwidth=1.2, margin="0.25,0.08"];',
+             'edge [color="#52525B", arrowsize=0.7];']
     for t in tasks:
         status = "next" if upcoming and t["id"] == upcoming["id"] else t["status"]
         label = f"{t['kind'].replace('_', ' ')}\\n{t['owner']}, {status}"
@@ -57,8 +59,8 @@ def diagnoses(trace):
 
 
 def plan_details(plan, constraints, rules):
-    """The facts shown for each promo. The profit range and the margin
-    chance come from the simulator's Monte Carlo draws."""
+    """The facts shown for each promo. The profit range and the chance
+    of extra profit come from the simulator's Monte Carlo draws."""
     floor = analyst.margin_floor(constraints, rules)
     details = []
     for p in plan["promos"]:
@@ -76,7 +78,8 @@ def plan_details(plan, constraints, rules):
             "Display": "yes" if p["display"] else "no",
             "Spend (AED)": f"{p['promo_spend_aed']:,.0f}",
             "Extra profit, P10 to P90 (AED)": f"{spread['p10_profit_aed']:,.0f} to {spread['p90_profit_aed']:,.0f}",
-            f"Chance of meeting the {floor:.0f}% margin floor": "100%" if spread["meets_margin_floor"] else "0%",
+            f"Margin floor {floor:.0f}% met": "yes" if spread["meets_margin_floor"] else "no",
+            "Chance of extra profit": f"{spread['prob_extra_profit']:.0%}",
         })
     return details
 

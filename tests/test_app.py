@@ -24,14 +24,15 @@ def _clean(app):
 def test_loads():
     app = _app()
     _clean(app)
-    assert app.title[0].value == "Promo planner"
+    assert any("promotion planner" in m.value for m in app.markdown)
     assert app.radio(key="mode").value == "Mock"
 
 
 def test_normal_run():
     app = _run_example()
     _clean(app)
-    assert "Plan" in [s.value for s in app.subheader]
+    assert any("Proposed plan" in m.value for m in app.markdown)
+    assert len(app.metric) == 4
     assert app.button(key="approve") and app.button(key="reject")
 
 

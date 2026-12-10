@@ -6,4 +6,9 @@ toolbarMode = "minimal"
 gatherUsageStats = false
 
 [theme]
-base = "light"
+base = "dark"
+primaryColor = "#8B7CFF"
+backgroundColor = "#0A0A0C"
+secondaryBackgroundColor = "#141418"
+textColor = "#E8E8EC"
+font = "sans serif"
