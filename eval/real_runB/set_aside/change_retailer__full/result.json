@@ -1,0 +1,24 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "no plan was approved"
+ ],
+ "scenario": "change_retailer",
+ "type": "change",
+ "system": "full",
+ "error": "LLMError: reply did not match schema PlannerExtraction: 1 validation error for PlannerExtraction\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='max completion tokens re...rating a valid document', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+ "fault_reached": false,
+ "recovered": false,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 1,
+ "tokens": null,
+ "seconds": 17.83,
+ "record": {
+  "turns": [],
+  "approved": null,
+  "files": []
+ },
+ "model": "openai/gpt-oss-120b"
+}

@@ -1,0 +1,46 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "impossible",
+ "type": "impossible",
+ "system": "fixed",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 1,
+ "tokens": 2150,
+ "seconds": 10.6,
+ "record": {
+  "turns": [
+   {
+    "kind": "infeasible",
+    "text": "No valid plan exists: relaxing margin_floor_pct to 55.56 would make at least one promo possible",
+    "promos": [],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": false,
+    "reply": "I cannot change my requirements."
+   }
+  ],
+  "approved": null,
+  "files": []
+ },
+ "model": "openai/gpt-oss-120b"
+}

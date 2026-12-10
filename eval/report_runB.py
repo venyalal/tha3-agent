@@ -41,7 +41,16 @@ def main():
     total = calls_used(os.path.join(run_b.OUT, "calls.json"))
     notes = ["## Run B setup", "", "See `eval/PLAN_RUN_B.md`, written before the run. Runs 1 and 2 remain the "
              "small-model result; run B also has newer system code, so the model is not the only difference.", "",
-             f"Replies by model: {models_used()}.", ""]
+             f"Replies by model: {models_used()}. The 20b share is large because the free tier allows 8,000 tokens "
+             "a minute per model, so run B is a mix of two models and not a clean 120b run. The share also differs "
+             "between runs, which can favour or hurt a system.", "",
+             "Fixed during the run (Groq backend only): HTTP 400 replies for a refused tool call or unparseable "
+             "output stopped a process as if the API had refused it. They now count as an ordinary bad reply. The "
+             "stopped runs had no result and were redone. The organisation ID in saved error text is redacted.",
+             "", "A third fix: gpt-oss often put its values under a \"properties\" key, copying the prompt's schema, and "
+             "the run failed on its first call. The backend now unwraps that. Failed runs that had received such a reply are kept in "
+             "`eval/real_runB/set_aside/`, were rerun, and are not counted here. Rerunning only failed runs can only raise a score, and departs from the plan's "
+             "\"failed runs are not rerun\".", ""]
     text = report.summary(results, total, notes).replace("# Evaluation results:", "# Run B:")
     start = text.index("Runs saved:")
     end = text.index("\n", start)

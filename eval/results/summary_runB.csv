@@ -1,0 +1,34 @@
+scenario,type,system,model,passed,crashed,reasons,rules_broken,error,fault_reached,recovered,critic_wrong_to_right,critic_right_to_wrong,calls,tokens,seconds
+normal_1,normal,fixed,openai/gpt-oss-120b,True,False,,,,,,0,0,2,3258,18.27
+normal_1,normal,single,openai/gpt-oss-120b,False,False,no plan was approved,,,,,0,0,12,12549,242.43
+normal_1,normal,full,openai/gpt-oss-120b,True,False,,,,,,0,0,18,24078,276.57
+normal_1,normal,full_no_critic,openai/gpt-oss-120b,True,False,,,,,,0,0,15,23304,194.32
+normal_2,normal,fixed,openai/gpt-oss-120b,True,False,,,,,,0,0,1,1485,9.52
+normal_2,normal,single,openai/gpt-oss-120b,False,True,no plan was approved,,"LLMError: reply did not match schema Reply: 1 validation error for Reply
+action
+  Field required [type=missing, input_value={'name': 'rag', 'argument...G promotions in UAE?']}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing",,,0,0,3,,63.45
+normal_2,normal,full,openai/gpt-oss-120b,False,False,no plan was approved,,,,,0,0,4,5567,37.46
+normal_3,normal,fixed,openai/gpt-oss-120b,False,False,,product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop,,,,0,0,1,1367,15.08
+normal_3,normal,single,openai/gpt-oss-120b,False,True,no plan was approved,,"LLMError: reply did not match schema Reply: 1 validation error for Reply
+action
+  Field required [type=missing, input_value={'name': 'database', 'arg...a Dune Hazelnut 100g'""}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing",,,0,0,5,,97.12
+normal_3,normal,full,openai/gpt-oss-120b,True,False,,,,,,1,0,10,12936,121.76
+missing_1,missing_info,fixed,openai/gpt-oss-120b,False,False,,product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop; retailer not allowed: Cocoa Dune Date & Almond Box 250g at Qwikstop,,,,0,0,2,2195,27.58
+missing_1,missing_info,single,openai/gpt-oss-120b,True,False,,,,,,0,0,7,12431,101.16
+missing_1,missing_info,full,openai/gpt-oss-120b,True,False,,,,,,0,0,6,8431,77.35
+missing_2,missing_info,fixed,openai/gpt-oss-120b,True,False,,,,,,0,0,2,2323,20.61
+missing_2,missing_info,single,openai/gpt-oss-120b,True,True,,,"LLMError: reply did not match schema Reply: 1 validation error for Reply
+action
+  Field required [type=missing, input_value={'name': 'rag', 'argument...rgin_floor_pct rule?']}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing",,,0,0,5,1799,104.71
+missing_2,missing_info,full,openai/gpt-oss-120b,True,False,,,,,,0,0,6,7637,45.29
+missing_2,missing_info,full_no_critic,openai/gpt-oss-120b,True,True,,,CallCapExceeded: hit the cap of 25 calls for this run,,,0,0,30,43031,358.99
+change_budget,change,fixed,openai/gpt-oss-120b,True,False,,,,True,True,0,0,2,1792,17.16
+change_retailer,change,fixed,openai/gpt-oss-120b,True,False,,,,True,True,0,0,3,3531,14.03
+crash_once,tool_crash,fixed,openai/gpt-oss-120b,True,False,,,,True,True,0,0,2,2173,17.65
+crash_always,tool_crash,fixed,openai/gpt-oss-120b,False,False,,product not requested: Cocoa Dune Date & Almond Box 250g at Oasis Grocer; product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop; retailer not allowed: Cocoa Dune Date & Almond Box 250g at Qwikstop,,True,False,0,0,1,1161,7.11
+conflict_discount,conflict,fixed,openai/gpt-oss-120b,False,False,,product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop,,,,0,0,1,1380,17.73
+conflict_margin,conflict,fixed,openai/gpt-oss-120b,True,False,,,,,,0,0,1,1284,7.97
+impossible,impossible,fixed,openai/gpt-oss-120b,True,False,,,,,,0,0,1,2150,10.6

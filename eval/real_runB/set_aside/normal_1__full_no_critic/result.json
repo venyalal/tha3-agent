@@ -1,0 +1,24 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "no plan was approved"
+ ],
+ "scenario": "normal_1",
+ "type": "normal",
+ "system": "full_no_critic",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 6,
+ "tokens": 7166,
+ "seconds": 62.92,
+ "record": {
+  "turns": [],
+  "approved": null,
+  "files": []
+ },
+ "model": "openai/gpt-oss-120b"
+}

@@ -1,0 +1,93 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "missing_1",
+ "type": "missing_info",
+ "system": "single",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 7,
+ "tokens": 12431,
+ "seconds": 101.16,
+ "record": {
+  "turns": [
+   {
+    "kind": "ask",
+    "text": "Please provide the promotional budget (AED) for the Cocoa Dune Dark 70% 100g promotion at Oasis Grocer, as well as the desired discount depth (e.g., 0.2 for 20%) and the number of weeks.",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The budget is 5000."
+   },
+   {
+    "kind": "ask",
+    "text": "Please provide the desired discount depth (e.g., 0.2 for 20%) and the number of weeks for the promotion.",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The budget is 5000."
+   },
+   {
+    "kind": "ask",
+    "text": "Please provide the desired discount depth (e.g., 0.2 for 20%) and the number of weeks for the promotion.",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The budget is 5000."
+   },
+   {
+    "kind": "ask",
+    "text": "Please provide the desired discount depth (e.g., 0.2 for 20%) and the number of weeks for the promotion.",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The budget is 5000."
+   },
+   {
+    "kind": "ask",
+    "text": "Please provide the desired discount depth (e.g., 0.2 for 20%) and the number of weeks for the promotion.",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The budget is 5000."
+   },
+   {
+    "kind": "ask",
+    "text": "Please provide the desired discount depth (e.g., 0.2 for 20%) and the number of weeks for the promotion.",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The budget is 5000."
+   },
+   {
+    "kind": "ask",
+    "text": "Please provide the desired discount depth (e.g., 0.2 for 20%) and the number of weeks for the promotion.",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "I have to stop here."
+   }
+  ],
+  "approved": null,
+  "files": []
+ },
+ "model": "openai/gpt-oss-120b"
+}

@@ -1,0 +1,89 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "normal_3",
+ "type": "normal",
+ "system": "full",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 1,
+ "critic_right_to_wrong": 0,
+ "calls": 10,
+ "tokens": 12936,
+ "seconds": 121.76,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "Please approve this plan.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Hazelnut 100g",
+      "retailer": "Qwikstop",
+      "discount_depth": 0.05,
+      "weeks": 1,
+      "display": false,
+      "ramadan": false,
+      "elasticity_used": -1.789,
+      "display_lift_used": 1.212,
+      "ramadan_lift_used": 1.304,
+      "baseline_units": 247.1,
+      "promo_units": 270.9,
+      "display_fee_aed": 0.0,
+      "promo_spend_aed": 148.98,
+      "revenue_aed": 2830.66,
+      "gross_margin_pct": 50.24,
+      "incremental_profit_aed": -11.22,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Hazelnut 100g",
+    "retailer": "Qwikstop",
+    "discount_depth": 0.05,
+    "weeks": 1,
+    "display": false,
+    "ramadan": false,
+    "elasticity_used": -1.789,
+    "display_lift_used": 1.212,
+    "ramadan_lift_used": 1.304,
+    "baseline_units": 247.1,
+    "promo_units": 270.9,
+    "display_fee_aed": 0.0,
+    "promo_spend_aed": 148.98,
+    "revenue_aed": 2830.66,
+    "gross_margin_pct": 50.24,
+    "incremental_profit_aed": -11.22,
+    "start_date": "2027-04-05"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ]
+ },
+ "model": "openai/gpt-oss-120b"
+}

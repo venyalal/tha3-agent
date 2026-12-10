@@ -1,0 +1,24 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "no plan was approved"
+ ],
+ "scenario": "normal_2",
+ "type": "normal",
+ "system": "single",
+ "error": "LLMError: reply did not match schema Reply: 1 validation error for Reply\naction\n  Field required [type=missing, input_value={'name': 'rag', 'argument...G promotions in UAE?']}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 3,
+ "tokens": null,
+ "seconds": 63.45,
+ "record": {
+  "turns": [],
+  "approved": null,
+  "files": []
+ },
+ "model": "openai/gpt-oss-120b"
+}

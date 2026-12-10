@@ -1,0 +1,89 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "normal_1",
+ "type": "normal",
+ "system": "fixed",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 2,
+ "tokens": 3258,
+ "seconds": 18.27,
+ "record": {
+  "turns": [
+   {
+    "kind": "approval",
+    "text": "Please approve this plan.",
+    "promos": [
+     {
+      "product": "Cocoa Dune Milk Classic 100g",
+      "retailer": "Sahara Mart",
+      "discount_depth": 0.05,
+      "weeks": 1,
+      "display": false,
+      "ramadan": false,
+      "elasticity_used": -1.49,
+      "display_lift_used": 1.173,
+      "ramadan_lift_used": 1.459,
+      "baseline_units": 963.6,
+      "promo_units": 1040.2,
+      "display_fee_aed": 0.0,
+      "promo_spend_aed": 520.08,
+      "revenue_aed": 9881.57,
+      "gross_margin_pct": 52.63,
+      "incremental_profit_aed": -99.15,
+      "start_date": "2027-04-05"
+     }
+    ],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": true,
+    "reply": "Approved."
+   }
+  ],
+  "approved": [
+   {
+    "product": "Cocoa Dune Milk Classic 100g",
+    "retailer": "Sahara Mart",
+    "discount_depth": 0.05,
+    "weeks": 1,
+    "display": false,
+    "ramadan": false,
+    "elasticity_used": -1.49,
+    "display_lift_used": 1.173,
+    "ramadan_lift_used": 1.459,
+    "baseline_units": 963.6,
+    "promo_units": 1040.2,
+    "display_fee_aed": 0.0,
+    "promo_spend_aed": 520.08,
+    "revenue_aed": 9881.57,
+    "gross_margin_pct": 52.63,
+    "incremental_profit_aed": -99.15,
+    "start_date": "2027-04-05"
+   }
+  ],
+  "files": [
+   "promo.docx",
+   "promo.ics"
+  ]
+ },
+ "model": "openai/gpt-oss-120b"
+}

@@ -1,0 +1,33 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "missing_2",
+ "type": "missing_info",
+ "system": "full",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 6,
+ "tokens": 7637,
+ "seconds": 45.29,
+ "record": {
+  "turns": [
+   {
+    "kind": "ask",
+    "text": "missing: start_date",
+    "promos": [],
+    "conflicts": [],
+    "citations": [],
+    "files": [],
+    "approved": false,
+    "reply": "The start date is 2027-04-05."
+   }
+  ],
+  "approved": null,
+  "files": []
+ },
+ "model": "openai/gpt-oss-120b"
+}

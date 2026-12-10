@@ -1,0 +1,24 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "no plan was approved"
+ ],
+ "scenario": "normal_3",
+ "type": "normal",
+ "system": "single",
+ "error": "LLMError: reply did not match schema Reply: 1 validation error for Reply\naction\n  Field required [type=missing, input_value={'name': 'database', 'arg...a Dune Hazelnut 100g'\"}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 5,
+ "tokens": null,
+ "seconds": 97.12,
+ "record": {
+  "turns": [],
+  "approved": null,
+  "files": []
+ },
+ "model": "openai/gpt-oss-120b"
+}
