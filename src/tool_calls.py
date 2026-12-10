@@ -3,7 +3,7 @@ runs, the output after. A malformed call raises MalformedToolCall and is
 never executed; a malformed output raises BadToolOutput, which is treated
 like any other tool failure (retry, substitute, stop)."""
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError, model_validator
 
@@ -61,6 +61,10 @@ class NeedInfoArgs(Strict):
     question: Optional[str] = None
 
 
+class HolidaysArgs(Strict):
+    year: int
+
+
 class FilePromo(BaseModel):
     product: str
     retailer: str
@@ -96,11 +100,25 @@ class Optimised(BaseModel):
     promos: list[Simulated] = []
 
 
+class Holiday(BaseModel):
+    date: str
+    name: str
+
+
+class Holidays(BaseModel):
+    year: int
+    source: Literal["live", "cache"]
+    holidays: list[Holiday]
+    note: str
+
+
 ARGUMENTS = {
+    "holidays": HolidaysArgs,
     "database": DatabaseArgs, "rag": SearchArgs, "doc_reader": SearchArgs, "simulator": SimulatorArgs,
     "compare": SimulatorArgs, "optimiser": OptimiserArgs, "need_info": NeedInfoArgs, "documents": FileArgs,
 }
 OUTPUTS = {
+    "holidays": Holidays,
     "database": list[dict], "rag": list[Section] | str, "doc_reader": list[Section] | str,
     "simulator": list[Simulated], "compare": list[Simulated], "optimiser": Optimised, "documents": list[str],
 }
