@@ -32,6 +32,10 @@ action
   Field required [type=missing, input_value={'name': 'rag', 'argument...for FMCG promotions?']}}, input_type=dict]
     For further information visit https://errors.pydantic.dev/2.14/v/missing",False,False,0,0,5,,97.66
 change_retailer,change,fixed,openai/gpt-oss-120b,True,False,,,,True,True,0,0,3,3531,14.03
+change_retailer,change,single,openai/gpt-oss-120b,False,True,no plan was approved,,"LLMError: reply did not match schema Reply: 1 validation error for Reply
+action
+  Field required [type=missing, input_value={'name': 'rag', 'argument...ct Cocoa Dune policy']}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing",False,False,0,0,4,,60.06
 crash_once,tool_crash,fixed,openai/gpt-oss-120b,True,False,,,,True,True,0,0,2,2173,17.65
 crash_always,tool_crash,fixed,openai/gpt-oss-120b,False,False,,product not requested: Cocoa Dune Date & Almond Box 250g at Oasis Grocer; product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop; retailer not allowed: Cocoa Dune Date & Almond Box 250g at Qwikstop,,True,False,0,0,1,1161,7.11
 conflict_discount,conflict,fixed,openai/gpt-oss-120b,False,False,,product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop,,,,0,0,1,1380,17.73

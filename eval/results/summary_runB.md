@@ -1,13 +1,13 @@
 # Run B: openai/gpt-oss-120b
 
-Runs saved: 26 of 60. Model calls counted on disk: 314 of 900.
+Runs saved: 27 of 60. Model calls counted on disk: 328 of 900.
 Failed and crashed runs are included. Small sample (1 run per scenario and system): no significance claims beyond the intervals.
 
 ## Run B setup
 
 See `eval/PLAN_RUN_B.md`, written before the run. Runs 1 and 2 remain the small-model result; run B also has newer system code, so the model is not the only difference.
 
-Replies by model: {'openai/gpt-oss-120b': 109, 'openai/gpt-oss-20b': 73}. The 20b share is large because the free tier allows 8,000 tokens a minute per model, so run B is a mix of two models and not a clean 120b run. The share also differs between runs, which can favour or hurt a system.
+Replies by model: {'openai/gpt-oss-120b': 112, 'openai/gpt-oss-20b': 79}. The 20b share is large because the free tier allows 8,000 tokens a minute per model, so run B is a mix of two models and not a clean 120b run. The share also differs between runs, which can favour or hurt a system.
 
 Fixed during the run (Groq backend only): HTTP 400 replies for a refused tool call or unparseable output stopped a process as if the API had refused it. They now count as an ordinary bad reply. The stopped runs had no result and were redone. The organisation ID in saved error text is redacted.
 
@@ -20,7 +20,7 @@ Not fixed (found after the code freeze): in several single-agent runs gpt-oss re
 | system | passed | rate | 95% Wilson | crashed runs |
 |---|---|---|---|---|
 | fixed | 8/12 | 67% | 39%-86% | 0 |
-| single | 2/6 | 33% | 10%-70% | 4 |
+| single | 2/7 | 29% | 8%-64% | 5 |
 | full | 4/5 | 80% | 38%-96% | 0 |
 | full_no_critic | 3/3 | 100% | 44%-100% | 1 |
 
@@ -34,7 +34,7 @@ Not fixed (found after the code freeze): in several single-agent runs gpt-oss re
 | missing_1 | FAIL | pass | pass | not run |
 | missing_2 | pass | pass | pass | pass |
 | change_budget | pass | FAIL | not run | not run |
-| change_retailer | pass | not run | not run | not run |
+| change_retailer | pass | FAIL | not run | not run |
 | crash_once | pass | not run | not run | not run |
 | crash_always | FAIL | not run | not run | not run |
 | conflict_discount | FAIL | not run | not run | not run |
@@ -52,6 +52,7 @@ Not fixed (found after the code freeze): in several single-agent runs gpt-oss re
 | normal_3 | single | no plan was approved; LLMError: reply did not match schema Reply: 1 validation error for Reply action   Field required [type=missing, input_value={'name': 'database', 'arg...a Dune Hazelnut 100g'"}}, input_type=dict]     For further information visit https://errors.pydantic.dev/2.14/v/missing |
 | missing_1 | fixed | product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop; retailer not allowed: Cocoa Dune Date & Almond Box 250g at Qwikstop |
 | change_budget | single | no plan was approved; LLMError: reply did not match schema Reply: 1 validation error for Reply action   Field required [type=missing, input_value={'name': 'rag', 'argument...for FMCG promotions?']}}, input_type=dict]     For further information visit https://errors.pydantic.dev/2.14/v/missing |
+| change_retailer | single | no plan was approved; LLMError: reply did not match schema Reply: 1 validation error for Reply action   Field required [type=missing, input_value={'name': 'rag', 'argument...ct Cocoa Dune policy']}}, input_type=dict]     For further information visit https://errors.pydantic.dev/2.14/v/missing |
 | crash_always | fixed | product not requested: Cocoa Dune Date & Almond Box 250g at Oasis Grocer; product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop; retailer not allowed: Cocoa Dune Date & Almond Box 250g at Qwikstop |
 | conflict_discount | fixed | product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop |
 
@@ -78,6 +79,7 @@ Faults are the mid-run changes and tool crashes. Recovered means the fault was r
 | fixed | crash_once | yes | yes |
 | fixed | crash_always | yes | no |
 | single | change_budget | no | no |
+| single | change_retailer | no | no |
 
 ## Critic (full system only)
 
@@ -90,11 +92,11 @@ Seconds include the waits between calls (shared with the other systems) and any 
 | system | calls | tokens | seconds |
 |---|---|---|---|
 | fixed | 19 | 24099 | 183.3 |
-| single | 37 | 26779 | 706.5 |
+| single | 41 | 26779 | 766.6 |
 | full | 44 | 58649 | 558.4 |
 | full_no_critic | 70 | 98390 | 1026.7 |
 
-**Run B is incomplete (26 of 60); rates for different systems cover different scenarios.**
+**Run B is incomplete (27 of 60); rates for different systems cover different scenarios.**
 
 ## No-Critic ablation
 
