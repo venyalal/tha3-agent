@@ -1,0 +1,24 @@
+{
+ "passed": false,
+ "rules_broken": [],
+ "reasons": [
+  "did not show both documents and ask before planning"
+ ],
+ "scenario": "conflict_margin",
+ "type": "conflict",
+ "system": "full",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 6,
+ "tokens": 4753,
+ "seconds": 36.47,
+ "record": {
+  "turns": [],
+  "approved": null,
+  "files": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}

@@ -46,17 +46,10 @@ def why(result):
     return "; ".join(parts).replace("|", "/").replace("\n", " ")
 
 
-def summary(results, total_calls):
-    names = list(systems.SYSTEMS)
-    by = {s: [r for r in results if r["system"] == s] for s in names}
-    lines = [
-        f"# Evaluation results: {results[0]['model']}", "",
-        f"Runs saved: {len(results)} of 48. Model calls counted on disk: {total_calls} of 500, "
-        f"{sum(r['calls'] for r in results)} of them in saved runs (the rest were in attempts cut short and redone).",
-        "Failed and crashed runs are included. Small sample (1 run per scenario and system): no significance "
-        "claims beyond the intervals.", "",
+def run1_notes(model):
+    return [
         "## Model and runner changes", "",
-        f"All four systems used `{results[0]['model']}` on the Gemini API free tier.", "",
+        f"All four systems used `{model}` on the Gemini API free tier.", "",
         "Why this model:", "",
         "- `gemini-3.8-flash` (newest Flash) answered 503 \"high demand\" to every call.",
         "- `gemini-3.6-flash` answered, but its free tier allows 20 requests a day, too few for 48 runs. The 4 runs "
@@ -70,6 +63,19 @@ def summary(results, total_calls):
         "- Calls start at least 5 seconds apart across all processes (was 6 seconds in one process).",
         "- On 503 or 429 the same call is retried inside the same run, waiting 5 to 120 seconds, up to 8 times "
         "(was 4). Retries count towards the 500.", "",
+    ]
+
+
+def summary(results, total_calls, notes=None):
+    names = list(systems.SYSTEMS)
+    by = {s: [r for r in results if r["system"] == s] for s in names}
+    lines = [
+        f"# Evaluation results: {results[0]['model']}", "",
+        f"Runs saved: {len(results)} of 48. Model calls counted on disk: {total_calls} of 500, "
+        f"{sum(r['calls'] for r in results)} of them in saved runs (the rest were in attempts cut short and redone).",
+        "Failed and crashed runs are included. Small sample (1 run per scenario and system): no significance "
+        "claims beyond the intervals.", "",
+        *(notes or run1_notes(results[0]["model"])),
         "## Pass rate", "", "| system | passed | rate | 95% Wilson | crashed runs |", "|---|---|---|---|---|",
     ]
     for s, rows in by.items():
@@ -164,15 +170,19 @@ def replay_full(scenario, replies):
     return (states[-1]["trace"] if states else []), user.turns
 
 
-def full_run_endings(results):
+RUN1_ENDINGS = (
+    "None of these crashed, so nothing was fixed or rerun. Two gaps in the full system's prompts show up here: "
+    "the Planner prompt does not say which agent owns each task kind (the code rejects a wrong owner), and the "
+    "Analyst prompt does not give the database tables. The full system's score reflects these gaps and does not "
+    "isolate the value of having three agents."
+)
+
+
+def full_run_endings(results, intro=RUN1_ENDINGS):
     """The last agent step of every failed full-system run, from a replay."""
     scenarios = {s["id"]: s for s in load_scenarios()}
     lines = [
-        "", "## How the failed full-system runs ended", "",
-        "None of these crashed, so nothing was fixed or rerun. Two gaps in the full system's prompts show up here: "
-        "the Planner prompt does not say which agent owns each task kind (the code rejects a wrong owner), and the "
-        "Analyst prompt does not give the database tables. The full system's score reflects these gaps and does not "
-        "isolate the value of having three agents.", "",
+        "", "## How the failed full-system runs ended", "", intro, "",
         "| scenario | last step |", "|---|---|",
     ]
     for r in results:

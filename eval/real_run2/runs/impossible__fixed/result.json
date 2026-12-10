@@ -1,0 +1,46 @@
+{
+ "passed": true,
+ "rules_broken": [],
+ "reasons": [],
+ "scenario": "impossible",
+ "type": "impossible",
+ "system": "fixed",
+ "error": null,
+ "fault_reached": null,
+ "recovered": null,
+ "critic_wrong_to_right": 0,
+ "critic_right_to_wrong": 0,
+ "calls": 1,
+ "tokens": 575,
+ "seconds": 11.78,
+ "record": {
+  "turns": [
+   {
+    "kind": "infeasible",
+    "text": "No valid plan exists: relaxing margin_floor_pct to 52.63 would make at least one promo possible",
+    "promos": [],
+    "conflicts": [],
+    "citations": [
+     {
+      "rule": "max_discount_pct",
+      "doc": "Discount Limits",
+      "section": "2. Maximum discount depth",
+      "value": 60.0
+     },
+     {
+      "rule": "margin_floor_pct",
+      "doc": "Margin Floor",
+      "section": "2. Floor definition",
+      "value": 25.0
+     }
+    ],
+    "files": [],
+    "approved": false,
+    "reply": "I cannot change my requirements."
+   }
+  ],
+  "approved": null,
+  "files": []
+ },
+ "model": "gemini-3.5-flash-lite"
+}
