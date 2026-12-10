@@ -9,6 +9,7 @@ action
   Field required [type=missing, input_value={'name': 'rag', 'argument...G promotions in UAE?']}}, input_type=dict]
     For further information visit https://errors.pydantic.dev/2.14/v/missing",,,0,0,3,,63.45
 normal_2,normal,full,openai/gpt-oss-120b,False,False,no plan was approved,,,,,0,0,4,5567,37.46
+normal_2,normal,full_no_critic,openai/gpt-oss-120b,True,False,,,,,,0,0,25,32055,473.35
 normal_3,normal,fixed,openai/gpt-oss-120b,False,False,,product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop,,,,0,0,1,1367,15.08
 normal_3,normal,single,openai/gpt-oss-120b,False,True,no plan was approved,,"LLMError: reply did not match schema Reply: 1 validation error for Reply
 action
@@ -26,6 +27,10 @@ action
 missing_2,missing_info,full,openai/gpt-oss-120b,True,False,,,,,,0,0,6,7637,45.29
 missing_2,missing_info,full_no_critic,openai/gpt-oss-120b,True,True,,,CallCapExceeded: hit the cap of 25 calls for this run,,,0,0,30,43031,358.99
 change_budget,change,fixed,openai/gpt-oss-120b,True,False,,,,True,True,0,0,2,1792,17.16
+change_budget,change,single,openai/gpt-oss-120b,False,True,no plan was approved,,"LLMError: reply did not match schema Reply: 1 validation error for Reply
+action
+  Field required [type=missing, input_value={'name': 'rag', 'argument...for FMCG promotions?']}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing",False,False,0,0,5,,97.66
 change_retailer,change,fixed,openai/gpt-oss-120b,True,False,,,,True,True,0,0,3,3531,14.03
 crash_once,tool_crash,fixed,openai/gpt-oss-120b,True,False,,,,True,True,0,0,2,2173,17.65
 crash_always,tool_crash,fixed,openai/gpt-oss-120b,False,False,,product not requested: Cocoa Dune Date & Almond Box 250g at Oasis Grocer; product not requested: Cocoa Dune Date & Almond Box 250g at Qwikstop; retailer not allowed: Cocoa Dune Date & Almond Box 250g at Qwikstop,,True,False,0,0,1,1161,7.11

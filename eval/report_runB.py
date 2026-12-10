@@ -50,7 +50,10 @@ def main():
              "", "A third fix: gpt-oss often put its values under a \"properties\" key, copying the prompt's schema, and "
              "the run failed on its first call. The backend now unwraps that. Failed runs that had received such a reply are kept in "
              "`eval/real_runB/set_aside/`, were rerun, and are not counted here. Rerunning only failed runs can only raise a score, and departs from the plan's "
-             "\"failed runs are not rerun\".", ""]
+             "\"failed runs are not rerun\".", "",
+             "Not fixed (found after the code freeze): in several single-agent runs gpt-oss replied in its own "
+             "tool-call format (`name`, `arguments`) instead of the requested `action`, so the run failed on the "
+             "schema. This counts against the single agent and says little about its planning.", ""]
     text = report.summary(results, total, notes).replace("# Evaluation results:", "# Run B:")
     start = text.index("Runs saved:")
     end = text.index("\n", start)
